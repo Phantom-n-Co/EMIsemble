@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
+import dev.emi.emi.api.render.EmiTexture;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.TextWidget;
 import dev.emi.emi.api.widget.WidgetHolder;
@@ -41,15 +42,20 @@ public final class MutandisCategory {
     public static final EmiRecipeCategory CATEGORY = new TranslatedCategory(ID,
             EmiStack.of(EItems.MUTANDIS.get()), "jei.category.enchanted.mutandis");
 
-    private static final int WIDTH = 90;
+    private static final int WIDTH = 140;
     private static final int HEIGHT = 122;
+    private static final int RING_WIDTH = 90;
     private static final int REGION_Y = 12;
     private static final int REGION_HEIGHT = 88;
-    private static final int CENTRE_X = WIDTH / 2;
-    private static final int CENTRE_Y = REGION_Y + REGION_HEIGHT / 2;
+    private static final int RING_CENTRE_X = 45;
+    private static final int RING_CENTRE_Y = REGION_Y + REGION_HEIGHT / 2;
     private static final int RING_RADIUS = 23;
     private static final float MUTEE_SCALE = 16;
     private static final float MUTAGEN_SCALE = 10;
+    private static final int ARROW_X = 92;
+    private static final int ARROW_Y = RING_CENTRE_Y - 8;
+    private static final int OUTPUT_X = 121;
+    private static final int OUTPUT_Y = RING_CENTRE_Y - 9;
     private static final int EXTREMIS_Y = 2;
     private static final int WEIGHT_Y = REGION_Y + REGION_HEIGHT + 2;
     private static final int LIGHT = 0xF000F0;
@@ -150,11 +156,6 @@ public final class MutandisCategory {
         }
 
         @Override
-        public boolean supportsRecipeTree() {
-            return false;
-        }
-
-        @Override
         public boolean hideCraftable() {
             return true;
         }
@@ -163,23 +164,25 @@ public final class MutandisCategory {
         public void addWidgets(WidgetHolder widgets) {
             if (extremis) {
                 widgets.addText(Component.translatable("tooltip.enchanted.mutagen_extremis")
-                                .withStyle(ChatFormatting.BOLD), CENTRE_X, EXTREMIS_Y, EXTREMIS_COLOR, false)
+                                .withStyle(ChatFormatting.BOLD), RING_CENTRE_X, EXTREMIS_Y, EXTREMIS_COLOR, false)
                         .horizontalAlign(TextWidget.Alignment.CENTER);
             }
-            widgets.addDrawable(0, REGION_Y, WIDTH, REGION_HEIGHT, this::renderBlocks);
-            widgets.addTooltip(this::tooltipLines, 0, REGION_Y, WIDTH, REGION_HEIGHT);
+            widgets.addDrawable(0, REGION_Y, RING_WIDTH, REGION_HEIGHT, this::renderBlocks);
+            widgets.addTooltip(this::tooltipLines, 0, REGION_Y, RING_WIDTH, REGION_HEIGHT);
+            widgets.addTexture(EmiTexture.EMPTY_ARROW, ARROW_X, ARROW_Y);
+            widgets.addSlot(output, OUTPUT_X, OUTPUT_Y).recipeContext(this);
 
             widgets.addText(Component.translatable("tooltip.enchanted.mutagen_weight")
-                            .withStyle(ChatFormatting.BOLD), CENTRE_X, WEIGHT_Y, TEXT, false)
+                            .withStyle(ChatFormatting.BOLD), RING_CENTRE_X, WEIGHT_Y, TEXT, false)
                     .horizontalAlign(TextWidget.Alignment.CENTER);
-            widgets.addText(Component.literal(String.valueOf(weight)), CENTRE_X,
+            widgets.addText(Component.literal(String.valueOf(weight)), RING_CENTRE_X,
                             WEIGHT_Y + Minecraft.getInstance().font.lineHeight, TEXT, false)
                     .horizontalAlign(TextWidget.Alignment.CENTER);
         }
 
         private void renderBlocks(GuiGraphics draw, int mouseX, int mouseY, float delta) {
             float ticks = ticks() + delta;
-            block(draw, mutee, CENTRE_X, CENTRE_Y, MUTEE_SCALE, ticks / 2.0F);
+            block(draw, mutee, RING_CENTRE_X, RING_CENTRE_Y, MUTEE_SCALE, ticks / 2.0F);
 
             int count = mutagens.size();
             if (count == 0) {
@@ -192,7 +195,7 @@ public final class MutandisCategory {
             float x = RING_RADIUS * Mth.sin(start);
             float y = RING_RADIUS * Mth.cos(start);
             for (BlockState mutagen : mutagens) {
-                block(draw, mutagen, CENTRE_X + x, CENTRE_Y + y, MUTAGEN_SCALE, ticks / 2.0F);
+                block(draw, mutagen, RING_CENTRE_X + x, RING_CENTRE_Y + y, MUTAGEN_SCALE, ticks / 2.0F);
                 float nextX = x * cos - y * sin;
                 y = x * sin + y * cos;
                 x = nextX;
