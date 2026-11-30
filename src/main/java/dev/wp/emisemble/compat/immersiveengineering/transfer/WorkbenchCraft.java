@@ -12,7 +12,6 @@ final class WorkbenchCraft {
     // EmiCraftContext.Destination's ordinals; the server side has no viewer to import.
     private static final int CURSOR = 1;
     private static final int NEXT_PAGE = 2;
-    private static final int MAX_BATCHES = 64;
 
     private WorkbenchCraft() {}
 
@@ -27,7 +26,7 @@ final class WorkbenchCraft {
                 && !ItemStack.isSameItemSameComponents(menu.getCarried(), output.getItem())) {
             return;
         }
-        int batches = Math.min(Math.min(payload.amount(), MAX_BATCHES), output.recipe.getMaxCrafted(inputs(menu)));
+        int batches = Math.min(payload.amount(), output.recipe.getMaxCrafted(inputs(menu)));
         for (int i = 0; i < batches; i++) {
             if (output.getItem().isEmpty()) {
                 return;
