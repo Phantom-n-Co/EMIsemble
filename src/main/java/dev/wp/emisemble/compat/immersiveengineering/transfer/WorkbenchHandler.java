@@ -37,7 +37,6 @@ public final class WorkbenchHandler implements StandardRecipeHandler<ModWorkbenc
     private static final int OUTPUTS_PER_PAGE = 9;
     private static final int NEXT_PAGE = 2;
     private static final int REBIND_TICKS = 40;
-    private static final int MAX_BATCHES = 64;
     private static final WorkbenchHandler INSTANCE = new WorkbenchHandler();
 
     private WorkbenchHandler() {}
@@ -112,7 +111,7 @@ public final class WorkbenchHandler implements StandardRecipeHandler<ModWorkbenc
             return false;
         }
         EmiCraftContext<ModWorkbenchContainer> stage = new EmiCraftContext<>(context.getScreen(),
-                context.getInventory(), context.getType(), EmiCraftContext.Destination.NONE, batches(context));
+                context.getInventory(), context.getType(), EmiCraftContext.Destination.NONE, amount(context));
         if (!StandardRecipeHandler.super.craft(recipe, stage)) {
             return false;
         }
@@ -129,15 +128,23 @@ public final class WorkbenchHandler implements StandardRecipeHandler<ModWorkbenc
         ClientPacketListener connection = Minecraft.getInstance().getConnection();
         if (connection != null && NetworkRegistry.hasChannel(connection, WorkbenchCraftPayload.TYPE.id())) {
             PacketDistributor.sendToServer(new WorkbenchCraftPayload(menu.containerId, output.index,
-                    context.getDestination().ordinal(), batches(context)));
+                    context.getDestination().ordinal(), context.getAmount()));
             return true;
         }
         takeHere(context, output, context.getDestination());
         return true;
     }
 
-    private static int batches(EmiCraftContext<ModWorkbenchContainer> context) {
-        return Math.max(1, Math.min(context.getAmount(), MAX_BATCHES));
+    private static int amount(EmiCraftContext<ModWorkbenchContainer> context) {
+        int amount = context.getAmount();
+        if (amount != Integer.MAX_VALUE) {
+            return amount;
+        }
+        int laidOut = 0;
+        for (Slot slot : inputs(context.getScreenHandler())) {
+            laidOut = Math.max(laidOut, slot.getItem().getCount());
+        }
+        return amount - laidOut;
     }
 
     private static void awaitRebind(EmiRecipe recipe, EmiCraftContext<ModWorkbenchContainer> context, int waited) {
