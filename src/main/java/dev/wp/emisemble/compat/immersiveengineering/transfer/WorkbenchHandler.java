@@ -1,5 +1,6 @@
 package dev.wp.emisemble.compat.immersiveengineering.transfer;
 
+import blusunrize.immersiveengineering.api.IEApiDataComponents;
 import blusunrize.immersiveengineering.api.crafting.BlueprintCraftingRecipe;
 import blusunrize.immersiveengineering.common.gui.IESlot;
 import blusunrize.immersiveengineering.common.gui.ModWorkbenchContainer;
@@ -165,18 +166,21 @@ public final class WorkbenchHandler implements StandardRecipeHandler<ModWorkbenc
         if (menu.slots.isEmpty()) {
             return false;
         }
-        ItemStack held = menu.slots.get(BLUEPRINT_SLOT).getItem();
-        return !held.isEmpty() && ItemStack.isSameItemSameComponents(held, blueprint);
+        return sameBlueprint(menu.slots.get(BLUEPRINT_SLOT).getItem(), blueprint);
     }
 
     private static Slot blueprintSlot(ModWorkbenchContainer menu, ItemStack blueprint) {
         for (Slot slot : inventory(menu)) {
-            ItemStack stack = slot.getItem();
-            if (!stack.isEmpty() && ItemStack.isSameItemSameComponents(stack, blueprint)) {
+            if (sameBlueprint(slot.getItem(), blueprint)) {
                 return slot;
             }
         }
         return null;
+    }
+
+    private static boolean sameBlueprint(ItemStack first, ItemStack second) {
+        return !first.isEmpty() && !second.isEmpty() && first.getItem() == second.getItem()
+                && IEApiDataComponents.getBlueprintType(first).equals(IEApiDataComponents.getBlueprintType(second));
     }
 
     /**
