@@ -7,21 +7,12 @@ import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
 import dev.wp.emisemble.Emisemble;
+import dev.wp.emisemble.porting.EntityPreview;
 import dev.wp.emisemble.porting.RecipeSlots;
 import dev.wp.emisemble.porting.TranslatedCategory;
 import net.minecraft.client.Minecraft;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.gui.Font;
-import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -82,8 +73,6 @@ public final class SpiritDropsCompat {
         private static final int HEIGHT = 54;
         private static final int COLUMNS = 4;
         private static final int SLOT = 18;
-        private static final float CENTER_X = 23.0F;
-        private static final float CENTER_Y = 27.0F;
         private static final Map<EntityType<?>, LivingEntity> CACHE = new WeakHashMap<>();
 
         private final ResourceLocation entityId;
@@ -123,80 +112,22 @@ public final class SpiritDropsCompat {
                 RecipeSlots.addFramed(widgets, EmiStack.of(drops.get(i)), startX + (i % COLUMNS) * SLOT,
                         startY + (i / COLUMNS) * SLOT).recipeContext(this);
             }
-            widgets.addDrawable(3, 2, 40, 50, (GuiGraphics draw, int mouseX, int mouseY, float delta) ->
-                    renderEntity(draw, entityId, mouseX, mouseY));
-            widgets.addTooltip((mouseX, mouseY) -> {
-                EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(entityId);
-                return type == null ? List.of()
-                        : List.of(ClientTooltipComponent.create(type.getDescription().getVisualOrderText()));
-            }, 3, 2, 40, 50);
+            widgets.addDrawable(3, 2, 40, 50, (draw, mouseX, mouseY, delta) ->
+                    EntityPreview.draw(draw, entityId, preview(), mouseX, mouseY, 3, 2, 40, 50));
+            widgets.addTooltip((mouseX, mouseY) -> EntityPreview.tooltip(entityId), 3, 2, 40, 50);
         }
 
-/**
- * The host's transform: InventoryScreen's helper, sized by the entity's larger dimension and looking at the
- * cursor.
- */
-        private static void renderEntity(GuiGraphics draw, ResourceLocation entityId, float mouseX, float mouseY) {
+        private LivingEntity preview() {
             EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(entityId);
             Minecraft client = Minecraft.getInstance();
             if (type == null || client.level == null) {
-                drawName(draw, type);
-                return;
+                return null;
             }
-            LivingEntity entity;
             try {
-                entity = CACHE.computeIfAbsent(type, t -> t.create(client.level) instanceof LivingEntity living ? living : null);
+                return CACHE.computeIfAbsent(type, t -> t.create(client.level) instanceof LivingEntity living ? living : null);
             } catch (Throwable t) {
-                entity = null;
+                return null;
             }
-            if (entity == null) {
-                drawName(draw, type);
-                return;
-            }
-            float maxDim = Math.max(entity.getBbWidth(), entity.getBbHeight());
-            float scale = Mth.clamp(44.0F / Math.max(maxDim, 0.1F), 6.0F, 45.0F);
-            float lookX = (float) Math.atan((CENTER_X - mouseX) / 40.0);
-            float lookY = (float) Math.atan((CENTER_Y - mouseY) / 40.0);
-            Quaternionf pose = new Quaternionf().rotateZ((float) Math.PI);
-            Quaternionf camera = new Quaternionf().rotateX(lookY * 20.0F * (float) (Math.PI / 180.0));
-            pose.mul(camera);
-            float bodyRot = entity.yBodyRot;
-            float yRot = entity.getYRot();
-            float xRot = entity.getXRot();
-            float headRotO = entity.yHeadRotO;
-            float headRot = entity.yHeadRot;
-            entity.yBodyRot = 180.0F + lookX * 20.0F;
-            entity.setYRot(180.0F + lookX * 40.0F);
-            entity.setXRot(-lookY * 20.0F);
-            entity.yHeadRot = entity.getYRot();
-            entity.yHeadRotO = entity.getYRot();
-            Vector3f translate = new Vector3f(0.0F, entity.getBbHeight() / 2.0F, 0.0F);
-            InventoryScreen.renderEntityInInventory(draw, CENTER_X, CENTER_Y, scale / entity.getScale(), translate,
-                    pose, camera, entity);
-            entity.yBodyRot = bodyRot;
-            entity.setYRot(yRot);
-            entity.setXRot(xRot);
-            entity.yHeadRotO = headRotO;
-            entity.yHeadRot = headRot;
-        }
-
-        private static void drawName(GuiGraphics draw, EntityType<?> type) {
-            if (type == null) {
-                return;
-            }
-            Font font = Minecraft.getInstance().font;
-            Component name = type.getDescription();
-            int width = font.width(name);
-            if (width <= 38) {
-                draw.drawString(font, name, (int) CENTER_X - width / 2, (int) CENTER_Y - 4, 0xFFFFFF);
-                return;
-            }
-            draw.pose().pushPose();
-            float scale = 38.0F / width;
-            draw.pose().translate(CENTER_X, CENTER_Y, 0.0F);
-            draw.pose().scale(scale, scale, 1.0F);
-            draw.drawString(font, name, -width / 2, -4, 0xFFFFFF);
-            draw.pose().popPose();
         }
     }
 }

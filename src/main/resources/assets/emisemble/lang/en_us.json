@@ -1,3 +1,16 @@
 {
-  "emisemble.category.spirit_drops": "Spirit Drops"
+  "emisemble.category.spirit_drops": "Spirit Drops",
+  "emisemble.category.animal_pen_interactions": "Animal Pen Interactions",
+  "emisemble.animal_pen.interaction.brush": "Brushing",
+  "emisemble.animal_pen.interaction.bucketable_pickup": "Catching",
+  "emisemble.animal_pen.interaction.dye": "Dyeing",
+  "emisemble.animal_pen.interaction.eggs": "Eggs",
+  "emisemble.animal_pen.interaction.feeding": "Feeding",
+  "emisemble.animal_pen.interaction.flower": "Effect",
+  "emisemble.animal_pen.interaction.froglight": "Froglight",
+  "emisemble.animal_pen.interaction.glass_bottle": "Bottling",
+  "emisemble.animal_pen.interaction.milk": "Milking",
+  "emisemble.animal_pen.interaction.shearing": "Shearing",
+  "emisemble.animal_pen.interaction.sniff": "Sniffing",
+  "emisemble.animal_pen.interaction.stew": "Stew"
 }

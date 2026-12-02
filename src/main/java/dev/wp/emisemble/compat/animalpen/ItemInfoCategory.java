@@ -74,19 +74,16 @@ public final class ItemInfoCategory {
     }
 
     private static final class Page extends BasicEmiRecipe {
-        // 176 wide, not the host's blank-drawable 160: EMI draws no tree or favourite buttons here, so that column is free.
-        private static final int WIDTH = 176;
-        private static final int HEIGHT = 40;
+        private static final int WIDTH = 160;
+        private static final int HEIGHT = 26;
 
         private static final int TOOL_X = 1;
         private static final int TOOL_Y = 5;
-        // Anchored to the right edge as JEI's (135,5) was to its narrower page.
-        private static final int EGG_X = WIDTH - 25;
+        private static final int EGG_X = WIDTH - 5;
         private static final int EGG_Y = 5;
 
         private static final int TEXT_X = 25;
         private static final int TEXT_Y = 5;
-        // JEI's 130 paints under the egg slot; this is the real gap between the text origin and the slot, less a 6px margin.
         private static final int TEXT_WIDTH = EGG_X - TEXT_X - 6;
         private static final int TEXT_COLOR = 0xFF404040;
 
@@ -102,8 +99,8 @@ public final class ItemInfoCategory {
 
         @Override
         public void addWidgets(WidgetHolder widgets) {
-            RecipeSlots.add(widgets, inputs.get(0), TOOL_X, TOOL_Y);
-            RecipeSlots.add(widgets, outputs.get(0), EGG_X, EGG_Y).recipeContext(this);
+            RecipeSlots.add(widgets, inputs.getFirst(), TOOL_X, TOOL_Y);
+            RecipeSlots.add(widgets, outputs.getFirst(), EGG_X, EGG_Y).recipeContext(this);
 
             // Host line arithmetic: one line per lineHeight + 1 from y=5, unshadowed; only the wrap width diverges.
             Minecraft minecraft = Minecraft.getInstance();
@@ -114,7 +111,6 @@ public final class ItemInfoCategory {
             }
         }
 
-        // A capture lookup, not a craft: the egg is a key and the tool a workstation, so no tree and no favourite star.
         @Override
         public boolean supportsRecipeTree() {
             return false;
