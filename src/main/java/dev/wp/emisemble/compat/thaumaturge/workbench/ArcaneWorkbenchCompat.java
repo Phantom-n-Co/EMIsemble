@@ -41,6 +41,7 @@ public final class ArcaneWorkbenchCompat {
     static final int GRID_START = 1;
     static final int GRID_CELLS = 9;
     static final int CRYSTAL_START = 10;
+    static final int WAND_SLOT = 16;
     static final int INVENTORY_START = 17;
     static final int INVENTORY_END = 53;
     private static final int WORKBENCH_SLOTS = GRID_CELLS + 6;
