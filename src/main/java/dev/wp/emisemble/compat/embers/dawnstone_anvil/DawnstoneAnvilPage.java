@@ -2,24 +2,22 @@ package dev.wp.emisemble.compat.embers.dawnstone_anvil;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
+import java.util.function.Function;
 
 import com.rekindled.embers.recipe.IDawnstoneAnvilRecipe;
 
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
-import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.SlotWidget;
 import dev.emi.emi.api.widget.WidgetHolder;
 import dev.wp.emisemble.compat.embers.EmbersCompat;
 import dev.wp.emisemble.porting.AlphaTextures;
+import dev.wp.emisemble.porting.CyclingIngredient;
 import dev.wp.emisemble.porting.RecipeSlots;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
-/** One page for a whole anvil recipe; the three rows share a seed because entry <em>i</em> of each is one variant, so
- * tool, material and result stay together instead of the host's hundreds of pages. */
 public final class DawnstoneAnvilPage extends BasicEmiRecipe {
     private static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath(DawnstoneAnvilCategory.NAMESPACE, "textures/gui/jei_dawnstone_anvil.png");
@@ -32,7 +30,6 @@ public final class DawnstoneAnvilPage extends BasicEmiRecipe {
     private static final int BOTTOM_Y = 37;
     private static final int OUTPUT_X = 77;
     private static final int OUTPUT_Y = 28;
-    private static final int VARIANT_SEED = 1;
 
     private final List<ItemStack> tops;
     private final List<ItemStack> bottoms;
@@ -62,49 +59,58 @@ public final class DawnstoneAnvilPage extends BasicEmiRecipe {
         slot(widgets, results, OUTPUT_X, OUTPUT_Y).recipeContext(this);
     }
 
-    // A row with one entry is a plain slot: GeneratedSlotWidget draws its cycle badge, which claims a choice the page
-    // does not have.
     private static SlotWidget slot(WidgetHolder widgets, List<ItemStack> stacks, int x, int y) {
         if (stacks.isEmpty()) {
             return RecipeSlots.addEmpty(widgets, x, y);
         }
-        if (stacks.size() == 1) {
-            return RecipeSlots.addFramed(widgets, EmiStack.of(stacks.getFirst()), x, y);
-        }
-        return RecipeSlots.addGenerated(widgets, random -> pick(stacks, random), VARIANT_SEED, x, y);
+        return RecipeSlots.addFramed(widgets, CyclingIngredient.fromItems(stacks), x, y);
     }
 
     private static List<ItemStack> row(List<IDawnstoneAnvilRecipe> variants,
-            java.util.function.Function<IDawnstoneAnvilRecipe, List<ItemStack>> accessor) {
-        List<ItemStack> stacks = new ArrayList<>(variants.size());
+            Function<IDawnstoneAnvilRecipe, List<ItemStack>> accessor) {
+        List<List<ItemStack>> lists = new ArrayList<>(variants.size());
         for (IDawnstoneAnvilRecipe variant : variants) {
-            ItemStack stack = first(accessor.apply(variant));
-            if (stack != null) {
-                stacks.add(stack);
+            lists.add(nonEmpty(accessor.apply(variant)));
+        }
+        List<ItemStack> shared = lists.isEmpty() ? List.of() : lists.getFirst();
+        boolean constant = true;
+        for (List<ItemStack> list : lists) {
+            if (!same(list, shared)) {
+                constant = false;
+                break;
             }
         }
-        // A row that repeats one stack on every variant is constant - the ingredient a repair is grouped by - and shows
-        // as a plain slot instead of a cycle badge over twenty identical entries.
-        for (ItemStack stack : stacks) {
-            if (!ItemStack.isSameItemSameComponents(stack, stacks.getFirst())) {
-                return stacks;
+        if (constant) {
+            return shared;
+        }
+        List<ItemStack> stacks = new ArrayList<>(lists.size());
+        for (List<ItemStack> list : lists) {
+            if (!list.isEmpty()) {
+                stacks.add(list.getFirst());
             }
         }
-        return stacks.isEmpty() ? stacks : List.of(stacks.getFirst());
+        return stacks;
     }
 
-    // A row's representative: the first non-empty stack. The whole choice stays in getInputs(), so a lookup on any of
-    // the row's options still finds the page.
-    private static ItemStack first(List<ItemStack> stacks) {
+    private static List<ItemStack> nonEmpty(List<ItemStack> stacks) {
+        List<ItemStack> nonEmpty = new ArrayList<>(stacks.size());
         for (ItemStack stack : stacks) {
             if (!stack.isEmpty()) {
-                return stack;
+                nonEmpty.add(stack);
             }
         }
-        return null;
+        return nonEmpty;
     }
 
-    private static EmiIngredient pick(List<ItemStack> stacks, Random random) {
-        return EmiStack.of(stacks.get(random.nextInt(stacks.size())));
+    private static boolean same(List<ItemStack> first, List<ItemStack> second) {
+        if (first.size() != second.size()) {
+            return false;
+        }
+        for (int i = 0; i < first.size(); i++) {
+            if (!ItemStack.isSameItemSameComponents(first.get(i), second.get(i))) {
+                return false;
+            }
+        }
+        return true;
     }
 }

@@ -12,13 +12,10 @@ import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Random;
-import java.util.function.Function;
 
 public final class GemCuttingIngredients {
     private GemCuttingIngredients() {}
 
-    /** Every gem that can exist at {@code purity}, in index order so a page and the index list gems the same way. */
     public static List<Gem> eligibleGems(Purity purity) {
         List<Gem> gems = new ArrayList<>();
         for (Gem gem : sortedGems()) {
@@ -40,15 +37,27 @@ public final class GemCuttingIngredients {
         return stacks;
     }
 
+    public static List<EmiStack> upgraded(Purity from, Purity show) {
+        List<EmiStack> stacks = new ArrayList<>();
+        for (Gem gem : eligibleGems(from)) {
+            EmiStack stack = EmiStack.of(gem.toStack(show));
+            if (!stack.isEmpty()) {
+                stacks.add(stack);
+            }
+        }
+        return stacks;
+    }
+
+    public static EmiIngredient cycling(List<EmiStack> stacks) {
+        if (stacks.isEmpty()) {
+            return EmiStack.EMPTY;
+        }
+        return stacks.size() == 1 ? stacks.getFirst() : new CyclingIngredient(stacks);
+    }
+
     public static EmiIngredient gems(Purity purity) {
         List<EmiStack> stacks = gemsAt(purity);
         return stacks.isEmpty() ? EmiStack.EMPTY : EmiIngredient.of(stacks, 1L);
-    }
-
-/** One gem per second out of {@code from}'s list, shown at {@code show}. Two widgets built from the same */
-    public static Function<Random, EmiIngredient> cycle(Purity from, Purity show) {
-        List<Gem> gems = eligibleGems(from);
-        return random -> gems.isEmpty() ? EmiStack.EMPTY : EmiStack.of(gems.get(random.nextInt(gems.size())).toStack(show));
     }
 
     public static List<Gem> sortedGems() {
@@ -57,10 +66,6 @@ public final class GemCuttingIngredients {
                 .toList();
     }
 
-    /**
-     * The material sockets cycle, and this recipe's options carry different counts (a purity upgrade's right socket is
-     * 27 timeworn fabric or 9 crystal shards or 3 arcane sands or 1 pearl), so they cannot share one amount.
-     */
     public static EmiIngredient sized(List<SizedIngredient> ingredients) {
         if (ingredients == null || ingredients.isEmpty()) {
             return EmiStack.EMPTY;
