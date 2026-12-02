@@ -47,6 +47,8 @@ public final class ArcaneWorkbenchEmiRecipe extends BasicEmiRecipe {
     private final ArcaneCraftingRecipe recipe;
     private final List<Optional<Ingredient>> grid;
     private final ItemStack[] crystals = new ItemStack[MenuArcaneWorkbench.PRIMAL_ORDER.size()];
+    private final EmiIngredient[] cellInputs = new EmiIngredient[9];
+    private final EmiStack[] crystalInputs = new EmiStack[MenuArcaneWorkbench.PRIMAL_ORDER.size()];
     private final ItemStack output;
     private final int visCost;
 
@@ -58,8 +60,12 @@ public final class ArcaneWorkbenchEmiRecipe extends BasicEmiRecipe {
         this.output = output;
         this.visCost = recipe.visCost();
 
-        for (Optional<Ingredient> cell : grid) {
-            cell.ifPresent(ingredient -> inputs.add(EmiIngredient.of(ingredient)));
+        for (int i = 0; i < grid.size() && i < cellInputs.length; i++) {
+            Optional<Ingredient> cell = grid.get(i);
+            if (cell.isPresent()) {
+                cellInputs[i] = EmiIngredient.of(cell.get());
+                inputs.add(cellInputs[i]);
+            }
         }
 
         // One reserved row per primal, not packed: the same aspect sits on the same row in every recipe.
@@ -69,7 +75,8 @@ public final class ArcaneWorkbenchEmiRecipe extends BasicEmiRecipe {
             for (AspectInstance crystal : crystalCost) {
                 if (crystal.aspect().is(primals.get(i))) {
                     crystals[i] = EssentiaCrystalFactory.of(crystal.aspect(), crystal.amount());
-                    inputs.add(EmiStack.of(crystals[i]));
+                    crystalInputs[i] = EmiStack.of(crystals[i]);
+                    inputs.add(crystalInputs[i]);
                     break;
                 }
             }
@@ -121,7 +128,7 @@ public final class ArcaneWorkbenchEmiRecipe extends BasicEmiRecipe {
                 int slotX = GRID_X + x * GRID_STEP;
                 int slotY = GRID_Y + y * GRID_STEP;
                 if (cell.isPresent()) {
-                    widgets.addSlot(EmiIngredient.of(cell.get()), slotX, slotY).drawBack(false);
+                    widgets.addSlot(cellInputs[x + y * 3], slotX, slotY).drawBack(false);
                 } else {
                     widgets.addSlot(slotX, slotY).drawBack(false);
                 }
@@ -132,7 +139,7 @@ public final class ArcaneWorkbenchEmiRecipe extends BasicEmiRecipe {
 
         for (int i = 0; i < crystals.length; i++) {
             if (crystals[i] != null) {
-                widgets.addSlot(EmiStack.of(crystals[i]), CRYSTAL_X, CRYSTAL_Y + i * CRYSTAL_STEP).drawBack(false);
+                widgets.addSlot(crystalInputs[i], CRYSTAL_X, CRYSTAL_Y + i * CRYSTAL_STEP).drawBack(false);
             }
         }
 
