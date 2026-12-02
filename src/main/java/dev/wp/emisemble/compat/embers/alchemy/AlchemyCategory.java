@@ -7,8 +7,8 @@ import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.compat.embers.EmbersCompat;
-import dev.wp.emisemble.porting.EmiRecipes;
-import dev.wp.emisemble.porting.TranslatedCategory;
+import dev.wp.emisemble.utils.EmiRecipes;
+import dev.wp.emisemble.utils.TranslatedCategory;
 import net.minecraft.resources.ResourceLocation;
 
 /** {@code embers:alchemy}: the centre item placed among aspect-tagged inputs on the pedestal. */

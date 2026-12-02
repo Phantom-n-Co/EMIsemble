@@ -6,8 +6,8 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.shadowsoffire.apotheosis.Apoth;
 import dev.shadowsoffire.apotheosis.affix.salvaging.SalvagingRecipe;
 import dev.wp.emisemble.Emisemble;
-import dev.wp.emisemble.porting.EmiRecipes;
-import dev.wp.emisemble.porting.TranslatedCategory;
+import dev.wp.emisemble.utils.EmiRecipes;
+import dev.wp.emisemble.utils.TranslatedCategory;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 import java.util.ArrayList;

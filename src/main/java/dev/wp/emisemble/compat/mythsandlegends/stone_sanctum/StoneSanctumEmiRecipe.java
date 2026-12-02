@@ -4,9 +4,9 @@ import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
-import dev.wp.emisemble.porting.AlphaTextures;
-import dev.wp.emisemble.porting.OwnFrameRecipe;
-import dev.wp.emisemble.porting.RecipeSlots;
+import dev.wp.emisemble.utils.AlphaTextures;
+import dev.wp.emisemble.utils.OwnFrameRecipe;
+import dev.wp.emisemble.utils.RecipeSlots;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 

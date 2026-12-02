@@ -1,4 +1,4 @@
-package dev.wp.emisemble.porting;
+package dev.wp.emisemble.utils;
 
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiInfoRecipe;

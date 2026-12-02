@@ -2,7 +2,7 @@ package dev.wp.emisemble.compat.hexerei.fluidmixing;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.emi.emi.api.widget.WidgetHolder;
-import dev.wp.emisemble.porting.AlphaTextures;
+import dev.wp.emisemble.utils.AlphaTextures;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;

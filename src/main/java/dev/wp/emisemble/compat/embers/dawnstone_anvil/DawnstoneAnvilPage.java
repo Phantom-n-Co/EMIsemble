@@ -11,12 +11,11 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.SlotWidget;
 import dev.emi.emi.api.widget.WidgetHolder;
 import dev.wp.emisemble.compat.embers.EmbersCompat;
-import dev.wp.emisemble.porting.AlphaTextures;
-import dev.wp.emisemble.porting.CyclingIngredient;
-import dev.wp.emisemble.porting.RecipeSlots;
+import dev.wp.emisemble.utils.AlphaTextures;
+import dev.wp.emisemble.utils.CyclingIngredient;
+import dev.wp.emisemble.utils.RecipeSlots;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeHolder;
 
 public final class DawnstoneAnvilPage extends BasicEmiRecipe {
     private static final ResourceLocation TEXTURE =

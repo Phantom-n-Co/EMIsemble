@@ -10,7 +10,7 @@ import com.leclowndu93150.thaumaturge.content.wands.WandVisHelper;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
-import dev.wp.emisemble.porting.ClickSlots;
+import dev.wp.emisemble.utils.ClickSlots;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;

@@ -7,7 +7,7 @@ import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.compat.enchanted.byproduct.ByproductCategory;
 import dev.wp.emisemble.compat.enchanted.distilling.DistillingCategory;
 import dev.wp.emisemble.compat.enchanted.spinning.SpinningCategory;
-import dev.wp.emisemble.porting.TransferSlots;
+import dev.wp.emisemble.utils.TransferSlots;
 import net.favouriteless.enchanted.common.init.EMenuTypes;
 import net.favouriteless.enchanted.common.menus.DistilleryMenu;
 import net.favouriteless.enchanted.common.menus.SpinningWheelMenu;

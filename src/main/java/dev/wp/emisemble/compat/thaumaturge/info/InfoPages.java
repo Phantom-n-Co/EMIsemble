@@ -9,7 +9,7 @@ import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.compat.thaumaturge.AspectEmiStack;
-import dev.wp.emisemble.porting.EmiRecipes;
+import dev.wp.emisemble.utils.EmiRecipes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;

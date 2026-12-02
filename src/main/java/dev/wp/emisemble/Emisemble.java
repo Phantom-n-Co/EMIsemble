@@ -12,7 +12,7 @@ import dev.wp.emisemble.network.AnimalPenPayload;
 import dev.wp.emisemble.network.GatewaysPayload;
 import dev.wp.emisemble.network.ResearchPayload;
 import dev.wp.emisemble.network.SpiritDropsPayload;
-import dev.wp.emisemble.porting.ClientTicks;
+import dev.wp.emisemble.utils.ClientTicks;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;

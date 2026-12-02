@@ -6,7 +6,7 @@ import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
 import dev.wp.emisemble.compat.thaumaturge.ThaumaturgeCompat;
-import dev.wp.emisemble.porting.EmiRecipes;
+import dev.wp.emisemble.utils.EmiRecipes;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.resources.language.I18n;

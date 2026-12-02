@@ -15,7 +15,7 @@ import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.compat.hostilenetworks.loot_fabricator.LootFabricatorCategory;
 import dev.wp.emisemble.compat.hostilenetworks.sim_chamber.SimChamberCategory;
 import dev.wp.emisemble.compat.hostilenetworks.sim_chamber.SimChamberEmiRecipe;
-import dev.wp.emisemble.porting.EmiRecipes;
+import dev.wp.emisemble.utils.EmiRecipes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;

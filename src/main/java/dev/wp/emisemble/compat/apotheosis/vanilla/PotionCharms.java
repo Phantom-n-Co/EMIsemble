@@ -8,7 +8,7 @@ import dev.shadowsoffire.apotheosis.Apoth;
 import dev.shadowsoffire.apotheosis.item.PotionCharmItem;
 import dev.shadowsoffire.apotheosis.recipe.PotionCharmRecipe;
 import dev.wp.emisemble.Emisemble;
-import dev.wp.emisemble.porting.EmiRecipes;
+import dev.wp.emisemble.utils.EmiRecipes;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;

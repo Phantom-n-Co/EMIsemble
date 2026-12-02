@@ -4,7 +4,7 @@ import ca.teamdman.sfm.common.recipe.PrintingPressRecipe;
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.widget.WidgetHolder;
-import dev.wp.emisemble.porting.RecipeSlots;
+import dev.wp.emisemble.utils.RecipeSlots;
 import net.minecraft.resources.ResourceLocation;
 
 /** One printing press page: the form, the ink and the paper, then the printed copies. */

@@ -5,8 +5,8 @@ import com.cyanogen.cognition.registries.RegisterRecipes;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiStack;
-import dev.wp.emisemble.porting.EmiRecipes;
-import dev.wp.emisemble.porting.TranslatedCategory;
+import dev.wp.emisemble.utils.EmiRecipes;
+import dev.wp.emisemble.utils.TranslatedCategory;
 import net.minecraft.resources.ResourceLocation;
 
 /** The molecular metamorpher, which also lists the fake name formatting page by hand. */

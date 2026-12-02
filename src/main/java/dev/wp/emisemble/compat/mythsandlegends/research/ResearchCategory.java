@@ -7,8 +7,8 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.compat.mythsandlegends.MythsAndLegendsCompat;
 import dev.wp.emisemble.network.ResearchPayload;
-import dev.wp.emisemble.porting.EmiRecipes;
-import dev.wp.emisemble.porting.TranslatedCategory;
+import dev.wp.emisemble.utils.EmiRecipes;
+import dev.wp.emisemble.utils.TranslatedCategory;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 

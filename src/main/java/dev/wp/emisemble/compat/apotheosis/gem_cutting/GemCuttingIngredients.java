@@ -5,8 +5,8 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.shadowsoffire.apotheosis.socket.gem.Gem;
 import dev.shadowsoffire.apotheosis.socket.gem.GemRegistry;
 import dev.shadowsoffire.apotheosis.socket.gem.Purity;
-import dev.wp.emisemble.porting.CyclingIngredient;
-import dev.wp.emisemble.porting.IngredientAmounts;
+import dev.wp.emisemble.utils.CyclingIngredient;
+import dev.wp.emisemble.utils.IngredientAmounts;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 
 import java.util.ArrayList;

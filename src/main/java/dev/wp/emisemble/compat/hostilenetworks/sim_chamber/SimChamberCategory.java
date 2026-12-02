@@ -9,8 +9,8 @@ import dev.shadowsoffire.hostilenetworks.data.DataModelRegistry;
 import dev.shadowsoffire.hostilenetworks.data.ModelTier;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.compat.hostilenetworks.HostileNeuralNetworksCompat;
-import dev.wp.emisemble.porting.EmiRecipes;
-import dev.wp.emisemble.porting.TranslatedCategory;
+import dev.wp.emisemble.utils.EmiRecipes;
+import dev.wp.emisemble.utils.TranslatedCategory;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 

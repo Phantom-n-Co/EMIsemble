@@ -7,7 +7,7 @@ import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.handler.StandardRecipeHandler;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.compat.rechiseled.RechiseledCompat;
-import dev.wp.emisemble.porting.TransferSlots;
+import dev.wp.emisemble.utils.TransferSlots;
 import net.minecraft.world.inventory.Slot;
 
 import java.util.List;

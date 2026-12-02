@@ -10,7 +10,7 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.TextWidget;
 import dev.emi.emi.api.widget.WidgetHolder;
 import dev.wp.emisemble.Emisemble;
-import dev.wp.emisemble.porting.TranslatedCategory;
+import dev.wp.emisemble.utils.TranslatedCategory;
 import net.favouriteless.enchanted.common.blocks.crops.CropBlockAgeFive;
 import net.favouriteless.enchanted.common.enchanted.mutandis.MutagenInfo;
 import net.favouriteless.enchanted.common.init.EData;

@@ -2,8 +2,7 @@ package dev.wp.emisemble.mixin;
 
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.widget.Widget;
-import dev.wp.emisemble.porting.OwnFrameRecipe;
-import org.spongepowered.asm.mixin.Final;
+import dev.wp.emisemble.utils.OwnFrameRecipe;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;

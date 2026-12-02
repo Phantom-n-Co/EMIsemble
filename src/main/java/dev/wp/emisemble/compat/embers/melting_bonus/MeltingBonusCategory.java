@@ -9,9 +9,9 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.compat.embers.melting.MeltingCategory;
 import dev.wp.emisemble.compat.embers.melting.MeltingPage;
-import dev.wp.emisemble.porting.EmiRecipes;
+import dev.wp.emisemble.utils.EmiRecipes;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import dev.wp.emisemble.porting.TranslatedCategory;
+import dev.wp.emisemble.utils.TranslatedCategory;
 import net.minecraft.resources.ResourceLocation;
 
 /** The separator's page: the melting type shown again, with the bonus fluid the melter alone does not. */

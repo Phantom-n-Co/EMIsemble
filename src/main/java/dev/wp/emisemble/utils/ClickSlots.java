@@ -1,4 +1,4 @@
-package dev.wp.emisemble.porting;
+package dev.wp.emisemble.utils;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.inventory.AbstractContainerMenu;

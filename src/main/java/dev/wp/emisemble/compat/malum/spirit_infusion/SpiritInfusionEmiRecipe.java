@@ -6,9 +6,9 @@ import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
-import dev.wp.emisemble.porting.AlphaTextures;
-import dev.wp.emisemble.porting.OwnFrameRecipe;
-import dev.wp.emisemble.porting.RecipeSlots;
+import dev.wp.emisemble.utils.AlphaTextures;
+import dev.wp.emisemble.utils.OwnFrameRecipe;
+import dev.wp.emisemble.utils.RecipeSlots;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 

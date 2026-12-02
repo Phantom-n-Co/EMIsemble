@@ -5,7 +5,7 @@ import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.mixin.EmiStackListInvoker;
-import dev.wp.emisemble.porting.EmiVisibility;
+import dev.wp.emisemble.utils.EmiVisibility;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 

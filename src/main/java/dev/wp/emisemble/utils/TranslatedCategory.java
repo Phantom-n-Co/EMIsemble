@@ -1,7 +1,6 @@
-package dev.wp.emisemble.porting;
+package dev.wp.emisemble.utils;
 
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
-import dev.wp.emisemble.porting.TranslatedCategory;
 import dev.emi.emi.api.render.EmiRenderable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;

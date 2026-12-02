@@ -2,10 +2,10 @@ package dev.wp.emisemble.compat.hexerei.dipper;
 
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
-import dev.wp.emisemble.porting.TranslatedCategory;
+import dev.wp.emisemble.utils.TranslatedCategory;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.wp.emisemble.Emisemble;
-import dev.wp.emisemble.porting.EmiRecipes;
+import dev.wp.emisemble.utils.EmiRecipes;
 import net.joefoxe.hexerei.block.ModBlocks;
 import net.joefoxe.hexerei.data.recipes.DipperRecipe;
 import net.joefoxe.hexerei.item.ModItems;

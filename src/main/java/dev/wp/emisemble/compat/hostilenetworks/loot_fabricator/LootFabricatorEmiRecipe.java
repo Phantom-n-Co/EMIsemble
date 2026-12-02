@@ -5,8 +5,8 @@ import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
 import dev.shadowsoffire.hostilenetworks.data.DataModel;
-import dev.wp.emisemble.porting.AlphaTextures;
-import dev.wp.emisemble.porting.RecipeSlots;
+import dev.wp.emisemble.utils.AlphaTextures;
+import dev.wp.emisemble.utils.RecipeSlots;
 import net.minecraft.resources.ResourceLocation;
 
 /** One loot fabricator page: a prediction in, one of the model's drops out, with the machine's progress bar between. */

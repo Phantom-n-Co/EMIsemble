@@ -17,7 +17,7 @@ import dev.wp.emisemble.compat.thaumaturge.screens.ScreenProviders;
 import dev.wp.emisemble.compat.thaumaturge.subtypes.SubtypeComparisons;
 import dev.wp.emisemble.compat.thaumaturge.vanilla.SalisMundusPage;
 import dev.wp.emisemble.compat.thaumaturge.workbench.ArcaneWorkbenchCompat;
-import dev.wp.emisemble.porting.AlphaTextures;
+import dev.wp.emisemble.utils.AlphaTextures;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.RegistryAccess;

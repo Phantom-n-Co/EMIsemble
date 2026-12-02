@@ -1,4 +1,4 @@
-package dev.wp.emisemble.porting;
+package dev.wp.emisemble.utils;
 
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;

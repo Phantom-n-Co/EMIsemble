@@ -10,8 +10,8 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.compat.immersiveengineering.IeIds;
 import dev.wp.emisemble.compat.immersiveengineering.IeRecipes;
-import dev.wp.emisemble.porting.EmiRecipes;
-import dev.wp.emisemble.porting.TranslatedCategory;
+import dev.wp.emisemble.utils.EmiRecipes;
+import dev.wp.emisemble.utils.TranslatedCategory;
 import net.minecraft.resources.ResourceLocation;
 
 /** {@code immersiveengineering:alloy}, the alloy smelter. */

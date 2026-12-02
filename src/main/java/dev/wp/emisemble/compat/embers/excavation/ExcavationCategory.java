@@ -8,8 +8,8 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.compat.embers.boring.BoringCategory;
 import dev.wp.emisemble.compat.embers.boring.BoringPage;
-import dev.wp.emisemble.porting.EmiRecipes;
-import dev.wp.emisemble.porting.TranslatedCategory;
+import dev.wp.emisemble.utils.EmiRecipes;
+import dev.wp.emisemble.utils.TranslatedCategory;
 import net.minecraft.resources.ResourceLocation;
 
 /** {@code embers:excavation}: the same bore page over the buckets that change what a dig returns. */

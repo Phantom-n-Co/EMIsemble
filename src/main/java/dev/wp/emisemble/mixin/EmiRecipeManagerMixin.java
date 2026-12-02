@@ -2,7 +2,7 @@ package dev.wp.emisemble.mixin;
 
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
-import dev.wp.emisemble.porting.EmiVisibility;
+import dev.wp.emisemble.utils.EmiVisibility;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

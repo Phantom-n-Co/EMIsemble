@@ -4,8 +4,8 @@ import ca.teamdman.sfm.common.recipe.PrintingPressRecipe;
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.widget.WidgetHolder;
-import dev.wp.emisemble.porting.EmiRecipes;
-import dev.wp.emisemble.porting.RecipeSlots;
+import dev.wp.emisemble.utils.EmiRecipes;
+import dev.wp.emisemble.utils.RecipeSlots;
 import net.minecraft.resources.ResourceLocation;
 
 /** The forming page: the form, the block that forms it, and the copies that come out of the anvil. */

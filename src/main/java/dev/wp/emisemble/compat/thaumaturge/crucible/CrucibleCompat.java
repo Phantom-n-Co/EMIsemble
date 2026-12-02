@@ -5,8 +5,8 @@ import com.leclowndu93150.thaumaturge.registry.TTRecipeTypes;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiStack;
-import dev.wp.emisemble.porting.EmiRecipes;
-import dev.wp.emisemble.porting.TranslatedCategory;
+import dev.wp.emisemble.utils.EmiRecipes;
+import dev.wp.emisemble.utils.TranslatedCategory;
 
 /** {@code thaumaturge:crucible}. */
 public final class CrucibleCompat {

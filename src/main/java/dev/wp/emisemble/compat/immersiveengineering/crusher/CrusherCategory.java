@@ -10,8 +10,8 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.compat.immersiveengineering.IeIds;
-import dev.wp.emisemble.porting.EmiRecipes;
-import dev.wp.emisemble.porting.TranslatedCategory;
+import dev.wp.emisemble.utils.EmiRecipes;
+import dev.wp.emisemble.utils.TranslatedCategory;
 
 /** {@code immersiveengineering:crusher}: a blank sheet with the machine icon at triple size for decoration. */
 public final class CrusherCategory {

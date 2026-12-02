@@ -7,11 +7,10 @@ import com.rekindled.embers.recipe.FluidIngredient;
 import com.rekindled.embers.recipe.IMixingRecipe;
 
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
-import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.widget.WidgetHolder;
 import dev.wp.emisemble.compat.embers.EmbersCompat;
-import dev.wp.emisemble.porting.AlphaTextures;
-import dev.wp.emisemble.porting.FluidTanks;
+import dev.wp.emisemble.utils.AlphaTextures;
+import dev.wp.emisemble.utils.FluidTanks;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.neoforged.neoforge.fluids.FluidStack;

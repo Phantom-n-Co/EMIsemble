@@ -4,7 +4,7 @@ import com.breakinblocks.animusnv.recipes.SanguineDynamoRecipe;
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.widget.WidgetHolder;
-import dev.wp.emisemble.porting.RecipeSlots;
+import dev.wp.emisemble.utils.RecipeSlots;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;

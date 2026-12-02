@@ -8,8 +8,8 @@ import dev.shadowsoffire.apotheosis.socket.gem.Purity;
 import dev.shadowsoffire.apotheosis.socket.gem.cutting.BasicGemCuttingRecipe;
 import dev.shadowsoffire.apotheosis.socket.gem.cutting.GemCuttingRecipe;
 import dev.shadowsoffire.apotheosis.socket.gem.cutting.PurityUpgradeRecipe;
-import dev.wp.emisemble.porting.AlphaTextures;
-import dev.wp.emisemble.porting.RecipeSlots;
+import dev.wp.emisemble.utils.AlphaTextures;
+import dev.wp.emisemble.utils.RecipeSlots;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 import java.util.List;

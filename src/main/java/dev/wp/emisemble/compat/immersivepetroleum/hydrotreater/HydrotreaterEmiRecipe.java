@@ -1,6 +1,5 @@
 package dev.wp.emisemble.compat.immersivepetroleum.hydrotreater;
 
-import blusunrize.immersiveengineering.api.crafting.StackWithChance;
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
@@ -8,8 +7,8 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
 import dev.wp.emisemble.compat.immersiveengineering.IeText;
 import dev.wp.emisemble.compat.immersivepetroleum.IpText;
-import dev.wp.emisemble.porting.FluidTanks;
-import dev.wp.emisemble.porting.RecipeSlots;
+import dev.wp.emisemble.utils.FluidTanks;
+import dev.wp.emisemble.utils.RecipeSlots;
 import flaxbeard.immersivepetroleum.api.crafting.HighPressureRefineryRecipe;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;

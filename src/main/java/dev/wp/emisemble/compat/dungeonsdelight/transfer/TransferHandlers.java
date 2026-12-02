@@ -5,7 +5,7 @@ import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.handler.StandardRecipeHandler;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.compat.dungeonsdelight.monster_cooking.MonsterCookingCategory;
-import dev.wp.emisemble.porting.TransferSlots;
+import dev.wp.emisemble.utils.TransferSlots;
 import net.minecraft.world.inventory.Slot;
 import net.yirmiri.dungeonsdelight.common.block.monster_pot.MonsterPotMenu;
 import net.yirmiri.dungeonsdelight.core.registry.DDMenuTypes;

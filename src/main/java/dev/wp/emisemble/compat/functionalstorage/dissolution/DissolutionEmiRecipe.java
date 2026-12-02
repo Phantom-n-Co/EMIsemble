@@ -4,8 +4,8 @@ import com.buuz135.functionalstorage.recipe.CustomCompactingRecipe;
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
-import dev.wp.emisemble.porting.AlphaTextures;
-import dev.wp.emisemble.porting.RecipeSlots;
+import dev.wp.emisemble.utils.AlphaTextures;
+import dev.wp.emisemble.utils.RecipeSlots;
 import net.minecraft.resources.ResourceLocation;
 
 /** One compacting page: the lower item going in, the compacted item the drawer keeps out. */
