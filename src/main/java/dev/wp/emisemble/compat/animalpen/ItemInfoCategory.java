@@ -79,7 +79,7 @@ public final class ItemInfoCategory {
 
         private static final int TOOL_X = 1;
         private static final int TOOL_Y = 5;
-        private static final int EGG_X = WIDTH - 5;
+        private static final int EGG_X = WIDTH - 16;
         private static final int EGG_Y = 5;
 
         private static final int TEXT_X = 25;
