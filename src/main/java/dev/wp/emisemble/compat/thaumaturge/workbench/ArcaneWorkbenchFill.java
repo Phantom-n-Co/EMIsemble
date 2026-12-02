@@ -5,6 +5,8 @@ import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.content.recipe.workbench.ArcaneCraftingRecipe;
 import com.leclowndu93150.thaumaturge.content.workbench.MenuArcaneWorkbench;
 import com.leclowndu93150.thaumaturge.content.workbench.SlotCrystalEssentia;
+import com.leclowndu93150.thaumaturge.content.workbench.SlotWorkbenchWand;
+import com.leclowndu93150.thaumaturge.content.wands.WandVisHelper;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
@@ -35,6 +37,8 @@ final class ArcaneWorkbenchFill {
     private final List<Slot> inventory = new ArrayList<>();
     private final Map<Slot, ItemStack> contents = new IdentityHashMap<>();
     private final List<Step> steps = new ArrayList<>();
+    private final Slot wandSlot;
+    private ItemStack wand = ItemStack.EMPTY;
 
     private ArcaneWorkbenchFill(EmiRecipe recipe, MenuArcaneWorkbench menu) {
         this.targets = targets(recipe);
@@ -50,6 +54,8 @@ final class ArcaneWorkbenchFill {
         for (int i = ArcaneWorkbenchCompat.INVENTORY_START; i < end; i++) {
             inventory.add(menu.slots.get(i));
         }
+        this.wandSlot = menu.slots.size() > ArcaneWorkbenchCompat.WAND_SLOT
+                ? menu.slots.get(ArcaneWorkbenchCompat.WAND_SLOT) : null;
         for (Slot slot : cells) {
             contents.put(slot, slot.getItem().copy());
         }
@@ -58,6 +64,10 @@ final class ArcaneWorkbenchFill {
         }
         for (Slot slot : inventory) {
             contents.put(slot, slot.getItem().copy());
+        }
+        if (this.wandSlot != null) {
+            contents.put(this.wandSlot, this.wandSlot.getItem().copy());
+            chooseWand();
         }
     }
 
@@ -148,6 +158,68 @@ final class ArcaneWorkbenchFill {
         return cost;
     }
 
+    private void chooseWand() {
+        if (this.wandSlot == null) {
+            return;
+        }
+        boolean anyCost = false;
+        for (int cost : this.costs) {
+            if (cost > 0) {
+                anyCost = true;
+                break;
+            }
+        }
+        if (!anyCost) {
+            return;
+        }
+        Slot best = null;
+        int bestCovered = -1;
+        int bestCrafts = -1;
+        List<Slot> candidates = new ArrayList<>(this.inventory.size() + 1);
+        candidates.add(this.wandSlot);
+        candidates.addAll(this.inventory);
+        for (Slot slot : candidates) {
+            ItemStack stack = at(slot);
+            if (!SlotWorkbenchWand.isUsableWand(stack)) {
+                continue;
+            }
+            int covered = 0;
+            int crafts = 0;
+            for (int i = 0; i < this.costs.length; i++) {
+                int batches = wandBatches(stack, i);
+                if (this.costs[i] > 0 && batches > 0) {
+                    covered++;
+                }
+                crafts += batches;
+            }
+            if (covered > bestCovered || (covered == bestCovered && crafts > bestCrafts)) {
+                best = slot;
+                bestCovered = covered;
+                bestCrafts = crafts;
+            }
+        }
+        if (best == null) {
+            return;
+        }
+        if (best != this.wandSlot) {
+            move(best, this.wandSlot);
+        }
+        this.wand = at(this.wandSlot).copy();
+    }
+
+    private int wandBatches(ItemStack wand, int primal) {
+        if (wand.isEmpty() || this.costs[primal] <= 0 || !SlotWorkbenchWand.isUsableWand(wand)) {
+            return 0;
+        }
+        int centivis = this.costs[primal] * 2 * 100;
+        int vis = WandVisHelper.getVis(wand, MenuArcaneWorkbench.PRIMAL_ORDER.get(primal));
+        return Math.max(0, vis / centivis);
+    }
+
+    private int wandBatches(int primal) {
+        return wandBatches(this.wand, primal);
+    }
+
     private int batches(int amount) {
         List<EmiStack> picks = new ArrayList<>(GRID_CELLS);
         for (int i = 0; i < GRID_CELLS; i++) {
@@ -171,8 +243,9 @@ final class ArcaneWorkbenchFill {
         }
         for (int i = 0; i < costs.length; i++) {
             if (costs[i] > 0) {
-                max = Math.min(max, crystalsAvailable(i) / costs[i]);
-                max = Math.min(max, crystals.get(i).getMaxStackSize() / costs[i]);
+                int fromWand = wandBatches(i);
+                max = Math.min(max, fromWand + crystalsAvailable(i) / costs[i]);
+                max = Math.min(max, fromWand + crystals.get(i).getMaxStackSize() / costs[i]);
             }
         }
         if (max == Integer.MAX_VALUE) {
@@ -219,7 +292,7 @@ final class ArcaneWorkbenchFill {
             if (costs[i] > 0) {
                 ResourceKey<IAspect> aspect = MenuArcaneWorkbench.PRIMAL_ORDER.get(i);
                 int have = SlotCrystalEssentia.isValidCrystal(at(crystals.get(i)), aspect) ? at(crystals.get(i)).getCount() : 0;
-                present = Math.min(present, have / costs[i]);
+                present = Math.min(present, wandBatches(i) + have / costs[i]);
             }
         }
         return present == Integer.MAX_VALUE ? 0 : present;
@@ -310,7 +383,7 @@ final class ArcaneWorkbenchFill {
                 continue;
             }
             Slot slot = crystals.get(i);
-            int want = costs[i] * batches;
+            int want = Math.max(0, batches - wandBatches(i)) * costs[i];
             int have = SlotCrystalEssentia.isValidCrystal(at(slot), primals.get(i)) ? at(slot).getCount() : 0;
             int missing = want - have;
             if (missing > 0 && !topUpCrystals(slot, primals.get(i), missing)) {
