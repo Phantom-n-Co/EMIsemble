@@ -44,7 +44,7 @@ public final class StampingPage extends BasicEmiRecipe {
         super(StampingCategory.CATEGORY, holder.id(), WIDTH, HEIGHT);
         this.recipe = holder.value();
         List<FluidStack> fluids = recipe.getDisplayInputFluid().getFluids();
-        this.fluid = fluids.isEmpty() ? FluidStack.EMPTY : fluids.get(0);
+        this.fluid = fluids.isEmpty() ? FluidStack.EMPTY : fluids.getFirst();
         this.inputs.add(EmiIngredient.of(recipe.getDisplayInput()));
         this.inputs.add(FluidTanks.of(fluids.toArray(FluidStack[]::new)));
         this.catalysts.add(EmiIngredient.of(recipe.getDisplayStamp()));
@@ -54,9 +54,9 @@ public final class StampingPage extends BasicEmiRecipe {
     @Override
     public void addWidgets(WidgetHolder widgets) {
         AlphaTextures.add(widgets, TEXTURE, SHEET, 0, 0, WIDTH, HEIGHT, 0, 0);
-        RecipeSlots.addFramed(widgets, inputs.get(0), ITEM_X, ITEM_Y);
-        RecipeSlots.addFramed(widgets, catalysts.get(0), STAMP_X, STAMP_Y);
-        RecipeSlots.addFramed(widgets, outputs.get(0), OUTPUT_X, OUTPUT_Y).recipeContext(this);
+        RecipeSlots.addFramed(widgets, inputs.getFirst(), ITEM_X, ITEM_Y);
+        RecipeSlots.addFramed(widgets, catalysts.getFirst(), STAMP_X, STAMP_Y);
+        RecipeSlots.addFramed(widgets, outputs.getFirst(), OUTPUT_X, OUTPUT_Y).recipeContext(this);
         EmbersCompat.ingotTooltip(FluidTanks.add(widgets, inputs.get(1), TANK_X, TANK_Y, TANK_WIDTH, TANK_HEIGHT,
                 (int) (BASE_CAPACITY * FILL_SCALE + fluid.getAmount() * (1.0 - FILL_SCALE))), fluid);
     }

@@ -103,8 +103,8 @@ public final class AlchemyPage extends BasicEmiRecipe {
     @Override
     public void addWidgets(WidgetHolder widgets) {
         AlphaTextures.add(widgets, TEXTURE, SHEET, 0, 0, WIDTH, getDisplayHeight(), 0, 0);
-        RecipeSlots.addFramed(widgets, inputs.get(0), CENTER_X, CENTER_INPUT_Y);
-        RecipeSlots.addFramed(widgets, outputs.get(0), OUTPUT_X, OUTPUT_Y).recipeContext(this);
+        RecipeSlots.addFramed(widgets, inputs.getFirst(), CENTER_X, CENTER_INPUT_Y);
+        RecipeSlots.addFramed(widgets, outputs.getFirst(), OUTPUT_X, OUTPUT_Y).recipeContext(this);
 
         Vec3 ring = new Vec3(0, ringRadius(), 0);
         int ringInputs = ringAspects.size();

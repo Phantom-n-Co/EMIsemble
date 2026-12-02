@@ -68,7 +68,7 @@ public final class MeltingPage extends BasicEmiRecipe {
     @Override
     public void addWidgets(WidgetHolder widgets) {
         AlphaTextures.add(widgets, texture, SHEET, 0, 0, WIDTH, HEIGHT, 0, TEXTURE_V);
-        RecipeSlots.addFramed(widgets, inputs.get(0), INPUT_X, INPUT_Y);
+        RecipeSlots.addFramed(widgets, inputs.getFirst(), INPUT_X, INPUT_Y);
 
         FluidStack output = recipe.getDisplayOutput();
         EmbersCompat.ingotTooltip(FluidTanks.add(widgets, outputs.get(0), bonus ? BONUS_OUTPUT_X : MELTING_OUTPUT_X,

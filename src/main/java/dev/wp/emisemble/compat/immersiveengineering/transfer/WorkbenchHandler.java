@@ -163,7 +163,7 @@ public final class WorkbenchHandler implements StandardRecipeHandler<ModWorkbenc
     private static ItemStack blueprint(EmiRecipe recipe) {
         for (EmiIngredient catalyst : recipe.getCatalysts()) {
             if (!catalyst.isEmpty() && !catalyst.getEmiStacks().isEmpty()) {
-                return catalyst.getEmiStacks().get(0).getItemStack();
+                return catalyst.getEmiStacks().getFirst().getItemStack();
             }
         }
         return ItemStack.EMPTY;

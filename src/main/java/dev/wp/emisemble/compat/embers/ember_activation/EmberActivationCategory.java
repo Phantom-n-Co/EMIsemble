@@ -61,7 +61,7 @@ public final class EmberActivationCategory {
         @Override
         public void addWidgets(WidgetHolder widgets) {
             AlphaTextures.add(widgets, TEXTURE, SHEET, 0, 0, WIDTH, HEIGHT, 0, 0);
-            RecipeSlots.addFramed(widgets, inputs.get(0), SLOT_X, SLOT_Y);
+            RecipeSlots.addFramed(widgets, inputs.getFirst(), SLOT_X, SLOT_Y);
             widgets.addText(Component.translatable(Embers.MODID + ".jei.recipe.ember_activation.ember",
                     recipe.getDisplayOutput()), TEXT_X, TEXT_Y, 0xFFFFFF, true);
         }

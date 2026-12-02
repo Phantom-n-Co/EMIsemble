@@ -63,7 +63,7 @@ final class WoodcutterEmiRecipe extends BasicEmiRecipe implements OwnFrameRecipe
         this.holder = holder;
 
         NonNullList<Ingredient> ingredients = recipe.getIngredients();
-        Ingredient ingredient = ingredients.isEmpty() ? Ingredient.EMPTY : ingredients.get(0);
+        Ingredient ingredient = ingredients.isEmpty() ? Ingredient.EMPTY : ingredients.getFirst();
         this.input = counted(ingredient, recipe.ingredientCount);
 
         this.outputStack = resultOf(recipe);

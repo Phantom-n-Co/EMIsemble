@@ -108,7 +108,7 @@ public final class AddToCandleCategory {
         /** The host reads the first ingredient unguarded; fall back to the output rather than lose the page. */
         private static Component titleOf(NonNullList<Ingredient> ingredients, ItemStack output) {
             if (!ingredients.isEmpty()) {
-                ItemStack[] items = ingredients.get(0).getItems();
+                ItemStack[] items = ingredients.getFirst().getItems();
                 if (items.length > 0) {
                     return items[0].getHoverName();
                 }

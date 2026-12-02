@@ -64,8 +64,8 @@ public final class CatalysisCombustionCategory {
         @Override
         public void addWidgets(WidgetHolder widgets) {
             AlphaTextures.add(widgets, TEXTURE, SHEET, 0, 0, WIDTH, HEIGHT, 0, 0);
-            RecipeSlots.addFramed(widgets, catalysts.get(0), SLOT_X, MACHINE_Y);
-            RecipeSlots.addFramed(widgets, inputs.get(0), SLOT_X, INPUT_Y);
+            RecipeSlots.addFramed(widgets, catalysts.getFirst(), SLOT_X, MACHINE_Y);
+            RecipeSlots.addFramed(widgets, inputs.getFirst(), SLOT_X, INPUT_Y);
 
             DecimalFormat multiplierFormat =
                     DecimalFormats.getDecimalFormat(Embers.MODID + ".decimal_format.ember_multiplier");

@@ -75,7 +75,7 @@ public final class NutritionalCompat {
             if (EmiRecipes.add(registry, new EmiInfoRecipe(
                     List.of(EmiIngredient.of(page.stacks())),
                     page.text(),
-                    id(page.stacks().get(0))))) {
+                    id(page.stacks().getFirst())))) {
                 added++;
             }
         }

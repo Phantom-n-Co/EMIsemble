@@ -50,8 +50,8 @@ public final class BoringPage extends BasicEmiRecipe {
     @Override
     public void addWidgets(WidgetHolder widgets) {
         AlphaTextures.add(widgets, TEXTURE, SHEET, 0, 0, WIDTH, HEIGHT, 0, 0);
-        RecipeSlots.addFramed(widgets, outputs.get(0), OUTPUT_X, OUTPUT_Y).recipeContext(this);
-        RecipeSlots.addFramed(widgets, catalysts.get(0), CATALYST_X, CATALYST_Y);
+        RecipeSlots.addFramed(widgets, outputs.getFirst(), OUTPUT_X, OUTPUT_Y).recipeContext(this);
+        RecipeSlots.addFramed(widgets, catalysts.getFirst(), CATALYST_X, CATALYST_Y);
 
         widgets.addText(Component.translatable("embers.jei.recipe.boring.weight",
                 recipe.getDisplayOutput().getWeight().asInt()), TEXT_X, 10, WHITE, true);

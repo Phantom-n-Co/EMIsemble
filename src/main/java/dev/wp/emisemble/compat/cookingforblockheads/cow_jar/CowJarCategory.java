@@ -68,7 +68,7 @@ public final class CowJarCategory {
             AlphaTextures.add(widgets, TEXTURE, 256, 0, 0, WIDTH, HEIGHT, 0, 0);
 
             // Only the anvil slot is bare; the host asked for a slot frame behind each output.
-            RecipeSlots.add(widgets, inputs.get(0), 65, 1);
+            RecipeSlots.add(widgets, inputs.getFirst(), 65, 1);
             RecipeSlots.addFramed(widgets, milk, 65, 77).recipeContext(this);
             RecipeSlots.addFramed(widgets, cowJar, 123, 77).recipeContext(this);
         }

@@ -115,7 +115,7 @@ public final class WoodcutterHandler implements StandardRecipeHandler<Woodcutter
     private static boolean isPageOutput(WoodcutterContainer menu, EmiRecipe recipe) {
         ItemStack result = menu.slots.get(RESULT).getItem();
         return !result.isEmpty() && !recipe.getOutputs().isEmpty()
-                && result.getItem() == recipe.getOutputs().get(0).getKey();
+                && result.getItem() == recipe.getOutputs().getFirst().getKey();
     }
 
     private static boolean open(EmiCraftContext<WoodcutterContainer> context) {
@@ -129,7 +129,7 @@ public final class WoodcutterHandler implements StandardRecipeHandler<Woodcutter
         if (level == null || recipe.getOutputs().isEmpty()) {
             return -1;
         }
-        EmiStack wanted = recipe.getOutputs().get(0);
+        EmiStack wanted = recipe.getOutputs().getFirst();
         List<RecipeHolder<WoodcutterRecipe>> recipes = menu.getRecipes();
         for (int i = 0; i < recipes.size(); i++) {
             if (EmiStack.of(recipes.get(i).value().getResultItem(level.registryAccess())).isEqual(wanted)) {

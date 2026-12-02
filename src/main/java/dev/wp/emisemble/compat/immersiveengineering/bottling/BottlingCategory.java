@@ -98,7 +98,7 @@ public final class BottlingCategory {
             try {
                 // A family of one has nothing to cycle, and keeping its own id keeps that page where it always was.
                 if (family.size() == 1) {
-                    RecipeHolder<BottlingMachineRecipe> only = family.get(0);
+                    RecipeHolder<BottlingMachineRecipe> only = family.getFirst();
                     if (EmiRecipes.add(registry, new BottlingEmiRecipe(CATEGORY, IeIds.of(only), only.value()))) {
                         added++;
                     }

@@ -47,7 +47,7 @@ public final class MixingPage extends BasicEmiRecipe {
                 break;
             }
             List<FluidStack> fluids = ingredient.getFluids();
-            this.displayed.add(fluids.isEmpty() ? FluidStack.EMPTY : fluids.get(0));
+            this.displayed.add(fluids.isEmpty() ? FluidStack.EMPTY : fluids.getFirst());
             this.inputs.add(FluidTanks.of(fluids.toArray(FluidStack[]::new)));
         }
         this.outputs.add(FluidTanks.stack(recipe.getDisplayOutput()));
@@ -61,7 +61,7 @@ public final class MixingPage extends BasicEmiRecipe {
             EmbersCompat.ingotTooltip(FluidTanks.add(widgets, inputs.get(i), INPUT_SLOTS[i][0], INPUT_SLOTS[i][1],
                     TANK_WIDTH, TANK_HEIGHT, stack.isEmpty() ? CAPACITY : fill(stack.getAmount())), stack);
         }
-        EmbersCompat.ingotTooltip(FluidTanks.add(widgets, outputs.get(0), OUTPUT_X, OUTPUT_Y, TANK_WIDTH, TANK_HEIGHT,
+        EmbersCompat.ingotTooltip(FluidTanks.add(widgets, outputs.getFirst(), OUTPUT_X, OUTPUT_Y, TANK_WIDTH, TANK_HEIGHT,
                 fill(recipe.getDisplayOutput().getAmount())), recipe.getDisplayOutput()).recipeContext(this);
     }
 

@@ -62,7 +62,7 @@ public final class MetalCoefficientCategory {
         @Override
         public void addWidgets(WidgetHolder widgets) {
             AlphaTextures.add(widgets, TEXTURE, SHEET, 0, 0, WIDTH, HEIGHT, 0, 0);
-            RecipeSlots.addFramed(widgets, catalysts.get(0), SLOT_X, SLOT_Y);
+            RecipeSlots.addFramed(widgets, catalysts.getFirst(), SLOT_X, SLOT_Y);
             DecimalFormat multiplierFormat =
                     DecimalFormats.getDecimalFormat(Embers.MODID + ".decimal_format.ember_multiplier");
             widgets.addText(Component.literal(multiplierFormat.format(recipe.getDisplayCoefficient())),

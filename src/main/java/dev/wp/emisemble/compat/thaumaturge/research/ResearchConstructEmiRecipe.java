@@ -245,7 +245,7 @@ public final class ResearchConstructEmiRecipe extends BasicEmiRecipe {
     /** The preview needs one block per cell, so a spec resolves to its first candidate — the host picks one too. */
     static ItemStack firstStack(String spec) {
         List<Item> items = items(spec);
-        return items.isEmpty() ? ItemStack.EMPTY : new ItemStack(items.get(0));
+        return items.isEmpty() ? ItemStack.EMPTY : new ItemStack(items.getFirst());
     }
 
     // A spec is either an item id or #tag; anything unresolvable contributes nothing and the caller skips the slot.

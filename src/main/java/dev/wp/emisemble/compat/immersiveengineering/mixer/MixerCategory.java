@@ -83,7 +83,7 @@ public final class MixerCategory {
             try {
                 // A family of one has nothing to cycle, and keeping its own id keeps that page where it always was.
                 if (family.size() == 1) {
-                    RecipeHolder<MixerRecipe> only = family.get(0);
+                    RecipeHolder<MixerRecipe> only = family.getFirst();
                     if (EmiRecipes.add(registry, new MixerEmiRecipe(CATEGORY, IeIds.of(only), only.value()))) {
                         added++;
                     }

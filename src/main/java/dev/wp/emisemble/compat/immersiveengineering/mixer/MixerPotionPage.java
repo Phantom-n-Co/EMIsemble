@@ -84,7 +84,7 @@ public final class MixerPotionPage extends BasicEmiRecipe {
             variants.add(new Variant(MixerEmiRecipe.fluidInput(recipe), MixerEmiRecipe.fluidOutput(recipe)));
             capacity = Math.max(capacity, MixerEmiRecipe.tankCapacity(recipe));
         }
-        return new MixerPotionPage(category, id, variants, MixerEmiRecipe.itemInputs(family.get(0)), capacity);
+        return new MixerPotionPage(category, id, variants, MixerEmiRecipe.itemInputs(family.getFirst()), capacity);
     }
 
     // The only draw either tank makes: same unique and same second means the potion in is the potion out.

@@ -63,14 +63,14 @@ public final class GaseousFuelCategory {
             super(CATEGORY, holder.id(), WIDTH, HEIGHT);
             this.recipe = holder.value();
             List<FluidStack> fluids = recipe.getDisplayInput().getFluids();
-            this.fluid = fluids.isEmpty() ? FluidStack.EMPTY : fluids.get(0);
+            this.fluid = fluids.isEmpty() ? FluidStack.EMPTY : fluids.getFirst();
             this.inputs.add(FluidTanks.of(fluids.toArray(FluidStack[]::new)));
         }
 
         @Override
         public void addWidgets(WidgetHolder widgets) {
             AlphaTextures.add(widgets, TEXTURE, SHEET, 0, 0, WIDTH, HEIGHT, 0, 0);
-            EmbersCompat.ingotTooltip(FluidTanks.add(widgets, inputs.get(0), TANK_X, TANK_Y, TANK_SIZE, TANK_SIZE,
+            EmbersCompat.ingotTooltip(FluidTanks.add(widgets, inputs.getFirst(), TANK_X, TANK_Y, TANK_SIZE, TANK_SIZE,
                     fluid.getAmount()), fluid);
 
             DecimalFormat multiplierFormat =

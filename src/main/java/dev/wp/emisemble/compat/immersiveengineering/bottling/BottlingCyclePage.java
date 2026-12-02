@@ -80,10 +80,10 @@ public final class BottlingCyclePage extends BasicEmiRecipe {
             if (outputs.size() != 1) {
                 continue;
             }
-            variants.add(new Variant(BottlingEmiRecipe.fluidInput(recipe), outputs.get(0)));
+            variants.add(new Variant(BottlingEmiRecipe.fluidInput(recipe), outputs.getFirst()));
             capacity = Math.max(capacity, BottlingEmiRecipe.tankCapacity(recipe));
         }
-        return new BottlingCyclePage(category, id, variants, BottlingEmiRecipe.itemInputs(family.get(0)), capacity);
+        return new BottlingCyclePage(category, id, variants, BottlingEmiRecipe.itemInputs(family.getFirst()), capacity);
     }
 
     // The only draw either widget makes: same unique and same second means the fluid in is the container out.

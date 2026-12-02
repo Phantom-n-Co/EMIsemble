@@ -80,7 +80,7 @@ public final class DryingRackCategory {
 
             // getIngredients() is a NonNullList of exactly one, but a broken recipe file must not take the page down.
             NonNullList<Ingredient> ingredients = recipe.getIngredients();
-            this.input = ingredients.isEmpty() ? EmiStack.EMPTY : EmiIngredient.of(ingredients.get(0));
+            this.input = ingredients.isEmpty() ? EmiStack.EMPTY : EmiIngredient.of(ingredients.getFirst());
             this.outputStack = recipe.getOutput();
             this.output = EmiStack.of(outputStack);
             this.dryingTime = recipe.getDryingTime();

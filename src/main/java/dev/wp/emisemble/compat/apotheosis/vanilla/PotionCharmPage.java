@@ -33,7 +33,7 @@ final class PotionCharmPage extends EmiCraftingRecipe {
 
     private PotionCharmPage(List<EmiIngredient> inputs, List<EmiStack> outputs, ResourceLocation id,
             List<Holder.Reference<Potion>> potions, Item[] potionItems) {
-        super(inputs, outputs.get(0), id, false);
+        super(inputs, outputs.getFirst(), id, false);
         // EMI re-seeds a generated slot from (second ^ unique); one value per page is what keeps the slots in step.
         this.unique = id.hashCode();
         this.outputs = List.copyOf(outputs);

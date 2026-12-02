@@ -264,7 +264,7 @@ final class ApothSmithingPage implements EmiRecipe {
         widgets.addSlot(EmiStack.EMPTY, 0, 0);
         widgets.addSlot(this.base, 18, 0);
         widgets.addSlot(this.addition, 36, 0);
-        widgets.addSlot(this.outputs.size() == 1 ? this.outputs.get(0) : new ListEmiIngredient(this.outputs, 1), 94, 0)
+        widgets.addSlot(this.outputs.size() == 1 ? this.outputs.getFirst() : new ListEmiIngredient(this.outputs, 1), 94, 0)
                 .recipeContext(this);
     }
 }

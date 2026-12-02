@@ -80,7 +80,7 @@ public final class EnchantingEmiRecipe extends BasicEmiRecipe {
         // Both slots share it: EMI re-seeds a generated slot from (second ^ unique).
         this.unique = id.hashCode();
         this.charmPool = charmPool(recipe);
-        this.output = charmPool == null ? EmiStack.of(recipe.getOutput()) : unbreakable(charmPool.get(0));
+        this.output = charmPool == null ? EmiStack.of(recipe.getOutput()) : unbreakable(charmPool.getFirst());
         this.requirements = recipe.getRequirements();
         this.maxRequirements = recipe.getMaxRequirements();
         // The host seeds EnchantmentNames with the recipe itself, not with its id.

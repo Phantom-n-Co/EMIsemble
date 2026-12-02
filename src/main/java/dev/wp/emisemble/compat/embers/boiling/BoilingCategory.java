@@ -56,7 +56,7 @@ public final class BoilingCategory {
             super(CATEGORY, holder.id(), WIDTH, HEIGHT);
             this.recipe = holder.value();
             List<FluidStack> fluids = recipe.getDisplayInput().getFluids();
-            this.in = fluids.isEmpty() ? FluidStack.EMPTY : fluids.get(0);
+            this.in = fluids.isEmpty() ? FluidStack.EMPTY : fluids.getFirst();
             this.inputs.add(FluidTanks.of(fluids.toArray(FluidStack[]::new)));
             this.outputs.add(FluidTanks.stack(recipe.getDisplayOutput()));
         }
@@ -64,9 +64,9 @@ public final class BoilingCategory {
         @Override
         public void addWidgets(WidgetHolder widgets) {
             AlphaTextures.add(widgets, TEXTURE, SHEET, 0, 0, WIDTH, HEIGHT, 0, 0);
-            EmbersCompat.ingotTooltip(FluidTanks.add(widgets, inputs.get(0), INPUT_X, TANK_Y, TANK_SIZE, TANK_SIZE,
+            EmbersCompat.ingotTooltip(FluidTanks.add(widgets, inputs.getFirst(), INPUT_X, TANK_Y, TANK_SIZE, TANK_SIZE,
                     in.getAmount()), in);
-            EmbersCompat.ingotTooltip(FluidTanks.add(widgets, outputs.get(0), OUTPUT_X, TANK_Y, TANK_SIZE, TANK_SIZE,
+            EmbersCompat.ingotTooltip(FluidTanks.add(widgets, outputs.getFirst(), OUTPUT_X, TANK_Y, TANK_SIZE, TANK_SIZE,
                     recipe.getDisplayOutput().getAmount()), recipe.getDisplayOutput()).recipeContext(this);
         }
     }
