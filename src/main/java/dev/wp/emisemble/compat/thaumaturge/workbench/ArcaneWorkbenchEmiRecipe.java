@@ -35,14 +35,14 @@ public final class ArcaneWorkbenchEmiRecipe extends BasicEmiRecipe {
     private static final int WIDTH = 162;
     private static final int HEIGHT = 138;
 
-    private static final int GRID_X = 41;
-    private static final int GRID_Y = 47;
-    private static final int GRID_STEP = 31;
+    private static final int GRID_X = 40;
+    private static final int GRID_Y = 46;
+    private static final int GRID_STEP = 32;
     private static final int CRYSTAL_X = 140;
     private static final int CRYSTAL_Y = 5;
     private static final int CRYSTAL_STEP = 22;
     private static final int OUTPUT_X = 72;
-    private static final int OUTPUT_Y = 6;
+    private static final int OUTPUT_Y = 7;
 
     private final ArcaneCraftingRecipe recipe;
     private final List<Optional<Ingredient>> grid;
