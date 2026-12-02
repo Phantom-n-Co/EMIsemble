@@ -33,6 +33,9 @@ public final class AnimalPenCompat {
                 AnimalPenTags.WATER_MOB_CONTAINER_PICKABLE, "jei.animal_pen.water_animal_container");
         Emisemble.LOGGER.info("{}: {} item info recipes registered", NAMESPACE, pages);
 
+        int interactions = AnimalInteractionCategory.register(registry);
+        Emisemble.LOGGER.info("{}: {} interaction recipes registered", NAMESPACE, interactions);
+
         // Each blurb names its own block, so none of the three merges with another.
         info(registry, cage, "animal_cage", "jei.animal_pen.animal_cage.info");
         info(registry, catcher, "bird_catcher", "jei.animal_pen.bird_catcher.info");

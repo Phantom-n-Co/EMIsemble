@@ -1,11 +1,14 @@
 package dev.wp.emisemble;
 
 import dev.wp.emisemble.compat.gateways.GatewaysSync;
+import dev.wp.emisemble.compat.animalpen.AnimalPenData;
+import dev.wp.emisemble.compat.animalpen.AnimalPenSync;
 import dev.wp.emisemble.compat.immersiveengineering.transfer.WorkbenchCraftPayload;
 import dev.wp.emisemble.compat.malum.spirit_drops.SpiritDropsData;
 import dev.wp.emisemble.compat.malum.spirit_drops.SpiritDropsSync;
 import dev.wp.emisemble.compat.mythsandlegends.research.ResearchSync;
 import dev.wp.emisemble.config.EmisembleConfig;
+import dev.wp.emisemble.network.AnimalPenPayload;
 import dev.wp.emisemble.network.GatewaysPayload;
 import dev.wp.emisemble.network.ResearchPayload;
 import dev.wp.emisemble.network.SpiritDropsPayload;
@@ -16,6 +19,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -33,8 +37,11 @@ public final class Emisemble {
         NeoForge.EVENT_BUS.addListener(SpiritDropsSync::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(ResearchSync::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(GatewaysSync::onDatapackSync);
+        NeoForge.EVENT_BUS.addListener(AnimalPenSync::onDatapackSync);
         if (FMLEnvironment.dist.isClient()) {
             ClientTicks.install();
+            // A payload from the last server must not survive into a world whose server does not send one.
+            NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> AnimalPenData.clear());
         }
     }
 
@@ -47,6 +54,8 @@ public final class Emisemble {
                 (payload, context) -> ResearchSync.accept(payload));
         registrar.playToClient(GatewaysPayload.TYPE, GatewaysPayload.STREAM_CODEC,
                 (payload, context) -> GatewaysSync.accept(payload));
+        registrar.playToClient(AnimalPenPayload.TYPE, AnimalPenPayload.STREAM_CODEC,
+                (payload, context) -> AnimalPenData.accept(payload));
         registrar.playToServer(WorkbenchCraftPayload.TYPE, WorkbenchCraftPayload.STREAM_CODEC,
                 WorkbenchCraftPayload::handle);
     }
