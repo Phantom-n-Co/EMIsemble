@@ -15,6 +15,7 @@ import dev.shadowsoffire.apothic_enchanting.table.EnchantingStatRegistry.Stats;
 import dev.shadowsoffire.apothic_enchanting.table.RavenEnchantmentMenu;
 import dev.shadowsoffire.apothic_enchanting.table.infusion.InfusionRecipe;
 import dev.wp.emisemble.Emisemble;
+import dev.wp.emisemble.porting.ClientTicks;
 import dev.wp.emisemble.porting.EmiRecipes;
 import dev.wp.emisemble.porting.TranslatedCategory;
 import dev.wp.emisemble.porting.TransferSlots;
@@ -27,6 +28,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -66,6 +68,9 @@ public final class ApothicEnchantingCompat {
     private static final int RAVEN_SLOT = 0;
     private static final int RAVEN_INVENTORY = 2;
     private static final int RAVEN_INVENTORY_SIZE = 36;
+    /** The third enchant option, which the menu's button handler treats as the infusion slot. */
+    private static final int ENCHANT_SLOT = 2;
+    private static final int TAKE_ATTEMPTS = 40;
 
     private ApothicEnchantingCompat() {}
 
@@ -205,7 +210,17 @@ public final class ApothicEnchantingCompat {
 
         @Override
         public boolean craft(EmiRecipe recipe, EmiCraftContext<RavenEnchantmentMenu> context) {
-            if (!StandardRecipeHandler.super.craft(recipe, context)) {
+            // Craft All passes MAX and EMI adds the batches already laid out, which overflows negative and leaves the
+            // slot empty after the clear step.
+            int laidOut = 0;
+            for (Slot slot : getCraftingSlots(context.getScreenHandler())) {
+                laidOut = Math.max(laidOut, slot.getItem().getCount());
+            }
+            int amount = context.getAmount() == Integer.MAX_VALUE
+                    ? Integer.MAX_VALUE - laidOut : context.getAmount();
+            EmiCraftContext<RavenEnchantmentMenu> stage = new EmiCraftContext<>(context.getScreen(),
+                    context.getInventory(), context.getType(), EmiCraftContext.Destination.NONE, amount);
+            if (!StandardRecipeHandler.super.craft(recipe, stage)) {
                 return false;
             }
             if (!(recipe instanceof EnchantingEmiRecipe page)) {
@@ -218,9 +233,67 @@ public final class ApothicEnchantingCompat {
             int quanta = Mth.ceil(requirements.quanta());
             int arcana = Mth.ceil(requirements.arcana());
 
+            // The table clamps the sliders to the player's max eterna and 100%, so a page above either can never
+            // match; pressing the third option would craft a weaker recipe that shares the input instead.
+            Minecraft client = Minecraft.getInstance();
+            int maxEterna = client.player == null ? 0
+                    : (int) client.player.getAttributeValue(Ench.Attributes.MAX_ETERNA);
+            boolean reachable = eterna <= maxEterna && quanta <= 100 && arcana <= 100;
+
             context.getScreenHandler().setRavenStats(eterna, quanta, arcana);
             PacketDistributor.sendToServer(new SetRavenStatsPayload(eterna, quanta, arcana));
+
+            // NONE is the fill button and the plain craft binds; those stage the item, as JEI's transfer does.
+            if (reachable && context.getDestination() != EmiCraftContext.Destination.NONE) {
+                enchant(page, context);
+            }
             return true;
+        }
+
+        // The third option is the infusion. Its click must reach the server after the fill and the stats, and both are
+        // already ahead of it on the connection.
+        private static void enchant(EnchantingEmiRecipe page, EmiCraftContext<RavenEnchantmentMenu> context) {
+            Minecraft client = Minecraft.getInstance();
+            if (client.player == null || client.gameMode == null || client.screen != context.getScreen()) {
+                return;
+            }
+            client.gameMode.handleInventoryButtonClick(context.getScreenHandler().containerId, ENCHANT_SLOT);
+            ClientTicks.after(2, () -> take(page, context, TAKE_ATTEMPTS));
+        }
+
+        // The output replaces the input in slot 0, so taking it before the menu syncs would hand the input back and
+        // make a successful enchant read as a failed craft.
+        private static void take(EnchantingEmiRecipe page, EmiCraftContext<RavenEnchantmentMenu> context, int attempts) {
+            Minecraft client = Minecraft.getInstance();
+            if (client.player == null || client.gameMode == null || client.screen != context.getScreen()) {
+                return;
+            }
+            RavenEnchantmentMenu menu = context.getScreenHandler();
+            if (!isPageOutput(menu.slots.get(RAVEN_SLOT).getItem(), page)) {
+                if (attempts > 0) {
+                    ClientTicks.after(1, () -> take(page, context, attempts - 1));
+                }
+                return;
+            }
+            if (!menu.getCarried().isEmpty()) {
+                return;
+            }
+            ClickType type = context.getDestination() == EmiCraftContext.Destination.CURSOR
+                    ? ClickType.PICKUP : ClickType.QUICK_MOVE;
+            client.gameMode.handleInventoryMouseClick(menu.containerId, RAVEN_SLOT, 0, type, client.player);
+        }
+
+        private static boolean isPageOutput(ItemStack stack, EmiRecipe recipe) {
+            if (stack.isEmpty()) {
+                return false;
+            }
+            for (EmiStack output : recipe.getOutputs()) {
+                ItemStack expected = output.getItemStack();
+                if (stack.getItem() == expected.getItem() && stack.getCount() == expected.getCount()) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private static List<Slot> slots(RavenEnchantmentMenu menu, int start, int count) {
