@@ -361,7 +361,7 @@ def commonSlugs = [
         'ars-additions', 'chipped', 'construction-wand-kots', 'cooking-for-blockheads',
         'embers-re-ignited', 'enchanted-witchcraft', 'functional-storage', 'golem-overhaul',
         'hexerei', 'horseman', 'hostile-neural-networks', 'malum',
-        'nutritional', 'pagans-blessing', 'rechiseled', 'risus',
+        'neovitae', 'nutritional', 'pagans-blessing', 'rechiseled', 'risus',
         'super-factory-manager', 'toxony', 'vanillabackport',
         'gateways-to-eternity',
 ]
