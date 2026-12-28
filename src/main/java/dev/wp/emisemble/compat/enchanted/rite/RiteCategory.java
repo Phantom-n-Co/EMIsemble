@@ -13,6 +13,7 @@ import dev.wp.emisemble.utils.TranslatedCategory;
 import net.favouriteless.enchanted.client.EnchantedClient;
 import net.favouriteless.enchanted.common.enchanted.circle_magic.CircleMagicShape;
 import net.favouriteless.enchanted.common.enchanted.circle_magic.RiteType;
+import net.favouriteless.enchanted.common.enchanted.circle_magic.rites.factory.DuplicateItemFactory;
 import net.favouriteless.enchanted.common.init.EData;
 import net.favouriteless.enchanted.common.init.EItems;
 import net.minecraft.client.Minecraft;
@@ -25,6 +26,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -55,6 +57,11 @@ public final class RiteCategory {
             if (entry.getValue().getOutputs() == null) {
                 continue;
             }
+            if (yieldsNothing(entry.getValue())) {
+                Emisemble.LOGGER.warn("{}: rite {} copies an item it never consumes, so it has no page", NAMESPACE,
+                        entry.getKey().location());
+                continue;
+            }
             // The page is built before EmiRecipes.add sees it, so this is the only guard for a broken rite.
             try {
                 if (EmiRecipes.add(registry, new Page(entry.getKey().location(), entry.getValue()))) {
@@ -67,6 +74,18 @@ public final class RiteCategory {
 
         Emisemble.LOGGER.info("{}: {} rite recipes registered", NAMESPACE, added);
         return added;
+    }
+
+    /** A duplicating rite only drops a copy of an item among the ones it consumed. */
+    private static boolean yieldsNothing(RiteType rite) {
+        try {
+            Field factory = RiteType.class.getDeclaredField("factory");
+            factory.setAccessible(true);
+            return factory.get(rite) instanceof DuplicateItemFactory duplicate
+                    && rite.getItems().stream().noneMatch(stack -> stack.is(duplicate.targetItem()));
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return false;
+        }
     }
 
     private static final class Page extends BasicEmiRecipe {
