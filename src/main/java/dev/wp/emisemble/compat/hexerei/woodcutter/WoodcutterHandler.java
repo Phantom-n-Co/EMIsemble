@@ -66,7 +66,7 @@ public final class WoodcutterHandler implements MachineRecipeHandler<WoodcutterC
 
     @Override
     public boolean craft(EmiRecipe recipe, EmiCraftContext<WoodcutterContainer> context) {
-        if (!MachineRecipeHandler.super.craft(recipe, context)) {
+        if (!fill(recipe, context, EmiCraftContext.Destination.NONE)) {
             return false;
         }
         // The button index selects a recipe, and the client only sees the placed log after the server's sync, so the
