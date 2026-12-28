@@ -55,7 +55,8 @@ public final class EnigmaticCraftingCompat {
 
     /** The variant goes right after the clean heart, or it reads as an unrelated item at the end of the index. */
     private static void addTaintedVariant(EmiRegistry registry, DeferredItem<? extends Item> heart) {
-        registry.setDefaultComparison(heart.get(), Comparison.compareComponents());
+        registry.setDefaultComparison(heart.get(), Comparison.compareData(
+                stack -> stack.getOrDefault(EnigmaticComponents.TAINTABLE.get(), false)));
         ItemStack tainted = new ItemStack(heart.get());
         tainted.set(EnigmaticComponents.TAINTABLE.get(), true);
         EmiStack variant = EmiStack.of(tainted);
