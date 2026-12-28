@@ -9,8 +9,6 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.compat.chipped.ChippedCompat;
 import earth.terrarium.chipped.common.menus.WorkbenchMenu;
-import earth.terrarium.chipped.common.network.NetworkHandler;
-import earth.terrarium.chipped.common.network.ServerboundCraftPacket;
 import earth.terrarium.chipped.common.registry.ModMenuTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.inventory.ClickType;
@@ -21,7 +19,7 @@ import java.util.List;
 
 /**
  * The workbench holds nothing: its slots are the player's inventory, and picking a variant rewrites that stack in place.
- * So the fill is a click on that stack, and the craft is the host's own packet rather than a result-slot take.
+ * So the fill is a click on that stack.
  */
 public final class WorkbenchHandler implements StandardRecipeHandler<WorkbenchMenu> {
     private WorkbenchHandler() {}
@@ -55,7 +53,7 @@ public final class WorkbenchHandler implements StandardRecipeHandler<WorkbenchMe
     @Override
     public boolean canCraft(EmiRecipe recipe, EmiCraftContext<WorkbenchMenu> context) {
         EmiIngredient input = input(recipe);
-        return input != null && !output(recipe).isEmpty() && source(context.getScreenHandler(), input) != null;
+        return input != null && source(context.getScreenHandler(), input) != null;
     }
 
     @Override
@@ -63,16 +61,12 @@ public final class WorkbenchHandler implements StandardRecipeHandler<WorkbenchMe
         Minecraft client = Minecraft.getInstance();
         WorkbenchMenu menu = context.getScreenHandler();
         EmiIngredient input = input(recipe);
-        ItemStack output = output(recipe);
         Slot source = input == null ? null : source(menu, input);
-        if (client.player == null || client.gameMode == null || source == null || output.isEmpty()) {
+        if (client.player == null || client.gameMode == null || source == null) {
             return false;
         }
-        // The click is what makes the server build its variant list, and the packet is checked against that list.
+        // The click makes the server list the variants; picking one is left to the host's own screen.
         client.gameMode.handleInventoryMouseClick(menu.containerId, source.index, 0, ClickType.PICKUP, client.player);
-        if (context.getDestination() != EmiCraftContext.Destination.NONE) {
-            NetworkHandler.CHANNEL.sendToServer(new ServerboundCraftPacket(output, context.getAmount() > 1));
-        }
         return true;
     }
 
@@ -83,17 +77,6 @@ public final class WorkbenchHandler implements StandardRecipeHandler<WorkbenchMe
             }
         }
         return null;
-    }
-
-    // A page lists one tagged set, so the variant it crafts has to be picked: EMI's page order starts at the first.
-    private static ItemStack output(EmiRecipe recipe) {
-        for (EmiStack output : recipe.getOutputs()) {
-            ItemStack stack = output.getItemStack();
-            if (!stack.isEmpty()) {
-                return stack;
-            }
-        }
-        return ItemStack.EMPTY;
     }
 
     private static Slot source(WorkbenchMenu menu, EmiIngredient input) {
