@@ -6,6 +6,8 @@ import blusunrize.immersiveengineering.api.crafting.IERecipeTypes;
 import blusunrize.immersiveengineering.api.crafting.IngredientWithSize;
 import blusunrize.immersiveengineering.api.crafting.TagOutput;
 import blusunrize.immersiveengineering.api.crafting.TagOutputList;
+import blusunrize.immersiveengineering.api.tool.BulletHandler;
+import blusunrize.immersiveengineering.common.items.bullets.IEBullets;
 import blusunrize.immersiveengineering.common.register.IEMultiblockLogic;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
@@ -24,6 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 import java.util.ArrayList;
@@ -81,7 +84,7 @@ public final class BottlingCategory {
             try {
                 String shape = BottlingCyclePage.shape(holder.value());
                 if (shape == null) {
-                    if (EmiRecipes.add(registry, new BottlingEmiRecipe(CATEGORY, IeIds.of(holder), holder.value()))) {
+                    if (EmiRecipes.add(registry, new BottlingEmiRecipe(category(holder.value()), IeIds.of(holder), holder.value()))) {
                         added++;
                     }
                 } else {
@@ -99,7 +102,7 @@ public final class BottlingCategory {
                 // A family of one has nothing to cycle, and keeping its own id keeps that page where it always was.
                 if (family.size() == 1) {
                     RecipeHolder<BottlingMachineRecipe> only = family.getFirst();
-                    if (EmiRecipes.add(registry, new BottlingEmiRecipe(CATEGORY, IeIds.of(only), only.value()))) {
+                    if (EmiRecipes.add(registry, new BottlingEmiRecipe(category(only.value()), IeIds.of(only), only.value()))) {
                         added++;
                     }
                     continue;
@@ -161,6 +164,12 @@ public final class BottlingCategory {
             }
         }
         return recipes;
+    }
+
+    /** The host's own split: whatever fills a potion or a potion bullet is potion bottling. */
+    private static EmiRecipeCategory category(BottlingMachineRecipe recipe) {
+        return recipe.getItemOutputs().stream().anyMatch(stack -> stack.is(Tags.Items.POTIONS)
+                || stack.is(BulletHandler.getBulletItem(IEBullets.POTION))) ? POTIONS : CATEGORY;
     }
 
     private static List<BottlingMachineRecipe> values(List<RecipeHolder<BottlingMachineRecipe>> family) {
