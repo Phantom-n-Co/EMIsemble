@@ -5,6 +5,7 @@ import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiInfoRecipe;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
+import dev.emi.emi.api.recipe.handler.EmiCraftContext;
 import dev.emi.emi.api.stack.Comparison;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
@@ -191,6 +192,18 @@ public final class GemCuttingCompat {
         @Override
         public boolean supportsRecipe(EmiRecipe recipe) {
             return recipe != null && recipe.getCategory() == CATEGORY;
+        }
+
+        @Override
+        public boolean canCraft(EmiRecipe recipe, EmiCraftContext<GemCuttingMenu> context) {
+            return recipe instanceof GemCuttingEmiRecipe page && page.payable(context.getInventory()) != null;
+        }
+
+        @Override
+        public boolean craft(EmiRecipe recipe, EmiCraftContext<GemCuttingMenu> context) {
+            GemCuttingEmiRecipe payable = recipe instanceof GemCuttingEmiRecipe page
+                    ? page.payable(context.getInventory()) : null;
+            return payable != null && MachineRecipeHandler.super.craft(payable, context);
         }
     }
 }

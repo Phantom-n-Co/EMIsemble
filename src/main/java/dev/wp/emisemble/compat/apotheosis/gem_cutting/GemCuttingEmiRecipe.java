@@ -1,6 +1,7 @@
 package dev.wp.emisemble.compat.apotheosis.gem_cutting;
 
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
+import dev.emi.emi.api.recipe.EmiPlayerInventory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
@@ -9,8 +10,10 @@ import dev.shadowsoffire.apotheosis.socket.gem.cutting.BasicGemCuttingRecipe;
 import dev.shadowsoffire.apotheosis.socket.gem.cutting.GemCuttingRecipe;
 import dev.shadowsoffire.apotheosis.socket.gem.cutting.PurityUpgradeRecipe;
 import dev.wp.emisemble.utils.AlphaTextures;
+import dev.wp.emisemble.utils.CyclingIngredient;
 import dev.wp.emisemble.utils.RecipeSlots;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -70,6 +73,30 @@ public final class GemCuttingEmiRecipe extends BasicEmiRecipe {
                 GemCuttingIngredients.gems(result),
                 GemCuttingIngredients.gemsAt(result),
                 recipe.purity());
+    }
+
+    @Nullable
+    GemCuttingEmiRecipe payable(EmiPlayerInventory inventory) {
+        EmiIngredient lower = cyclePurity == null ? base : pair(inventory);
+        if (lower == null) {
+            return null;
+        }
+        GemCuttingEmiRecipe page = new GemCuttingEmiRecipe(holder, lower,
+                cyclePurity == null ? CyclingIngredient.payable(top, inventory) : lower,
+                CyclingIngredient.payable(left, inventory), CyclingIngredient.payable(right, inventory),
+                output, outputs, cyclePurity);
+        return inventory.canCraft(page) ? page : null;
+    }
+
+    @Nullable
+    private EmiStack pair(EmiPlayerInventory inventory) {
+        for (EmiStack gem : base.getEmiStacks()) {
+            EmiStack held = inventory.inventory.get(gem);
+            if (held != null && held.getAmount() >= 2) {
+                return gem;
+            }
+        }
+        return null;
     }
 
     @Override
