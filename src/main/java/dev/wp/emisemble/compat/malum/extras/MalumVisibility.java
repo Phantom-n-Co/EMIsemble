@@ -1,5 +1,6 @@
 package dev.wp.emisemble.compat.malum.extras;
 
+import com.sammy.malum.config.CommonConfig;
 import com.sammy.malum.core.handlers.hiding.HiddenTagHandler;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.stack.EmiStack;
@@ -52,7 +53,7 @@ final class MalumVisibility {
 
     private static boolean hidden(EmiStack stack) {
         ItemStack item = stack.getItemStack();
-        return !item.isEmpty() && HiddenTagHandler.isHiddenItem(item);
+        return !item.isEmpty() && CommonConfig.HIDE_RECIPES.getConfigValue() && HiddenTagHandler.isHiddenItem(item);
     }
 
     private static boolean hidden(EmiRecipe recipe) {
