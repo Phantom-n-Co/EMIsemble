@@ -67,8 +67,8 @@ public final class GemCuttingEmiRecipe extends BasicEmiRecipe {
                 GemCuttingIngredients.gems(recipe.purity()),
                 GemCuttingIngredients.sized(recipe.left()),
                 GemCuttingIngredients.sized(recipe.right()),
-                GemCuttingIngredients.gems(result),
-                GemCuttingIngredients.gemsAt(result),
+                GemCuttingIngredients.cycling(GemCuttingIngredients.upgraded(recipe.purity(), result)),
+                GemCuttingIngredients.upgraded(recipe.purity(), result),
                 recipe.purity());
     }
 
