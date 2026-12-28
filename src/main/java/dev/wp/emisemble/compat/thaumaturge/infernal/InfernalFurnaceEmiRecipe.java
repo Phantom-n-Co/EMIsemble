@@ -6,9 +6,7 @@ import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
 import dev.wp.emisemble.compat.thaumaturge.ThaumaturgeCompat;
-import dev.wp.emisemble.utils.EmiRecipes;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -18,7 +16,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /** A smeltable input, its smelting result and one bonus slot per entry of the item's bonus list. */
@@ -70,8 +67,9 @@ public final class InfernalFurnaceEmiRecipe extends BasicEmiRecipe {
         for (int index = 0; index < bonuses.size(); index++) {
             InfernalBonus bonus = bonuses.get(index);
             int y = BONUS_SLOT_Y + index * BONUS_SLOT_STEP;
-            widgets.addSlot(bonusIngredient(bonus), BONUS_SLOT_X, y).drawBack(false);
-            widgets.addTooltip((mouseX, mouseY) -> tooltip(bonus), BONUS_SLOT_X, y, 18, 18);
+            widgets.addSlot(bonusIngredient(bonus), BONUS_SLOT_X, y).drawBack(false)
+                    .appendTooltip(chanceLine(bonus).withStyle(ChatFormatting.GRAY))
+                    .appendTooltip(Component.translatable(COUNT_KEY, countText(bonus)).withStyle(ChatFormatting.GRAY));
         }
     }
 
@@ -84,13 +82,6 @@ public final class InfernalFurnaceEmiRecipe extends BasicEmiRecipe {
     // JEI cycles an entry's holders inside a single output slot, so one slot per bonus entry.
     private static EmiIngredient bonusIngredient(InfernalBonus bonus) {
         return EmiIngredient.of(bonus.items().stream().<EmiIngredient>map(holder -> EmiStack.of(holder.value())).toList());
-    }
-
-    private static List<ClientTooltipComponent> tooltip(InfernalBonus bonus) {
-        List<Component> lines = new ArrayList<>(2);
-        lines.add(chanceLine(bonus).withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable(COUNT_KEY, countText(bonus)).withStyle(ChatFormatting.GRAY));
-        return EmiRecipes.tooltip(lines);
     }
 
     // The host feeds JEI's composting-chance key; without JEMI there is no translation, so fall back to its English.
