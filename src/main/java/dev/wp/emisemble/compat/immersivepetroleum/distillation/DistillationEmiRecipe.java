@@ -17,17 +17,16 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-/** One distillation page: one fluid in, two fluid fractions and the optional item byproduct out. */
+/** One distillation page: one fluid in, the fluid fractions and the optional item byproduct out. */
 public final class DistillationEmiRecipe extends BasicEmiRecipe {
     private static final int IN_X = 11;
     private static final int IN_Y = 22;
     private static final int IN_WIDTH = 16;
     private static final int IN_HEIGHT = 47;
     private static final int OUT_X = 47;
-    private static final int OUT_TOP_Y = 6;
-    private static final int OUT_BOTTOM_Y = 29;
+    private static final int OUT_BOTTOM = 52;
     private static final int OUT_WIDTH = 16;
-    private static final int OUT_HEIGHT = 23;
+    private static final int OUT_HEIGHT = 47;
     private static final int ITEM_X = 77;
     private static final int ITEM_Y = 37;
 
@@ -72,14 +71,19 @@ public final class DistillationEmiRecipe extends BasicEmiRecipe {
                 0, 0);
         // TankWidget insets its own bounds by a pixel on every side, so the widget is the art's fluid area grown by 1.
         FluidTanks.addExact(widgets, input, IN_X - 1, IN_Y - 1, IN_WIDTH + 2, IN_HEIGHT + 2, capacity(input));
-        for (int i = 0; i < fluidsOut.size() && i < 2; i++) {
-            int y = i == 0 ? OUT_TOP_Y : OUT_BOTTOM_Y;
-            // Both sockets share one interior column, so the halves split at the art's boundary, not JEI's rects.
-            int widgetY = i == 0 ? OUT_TOP_Y - 2 : OUT_BOTTOM_Y - 1;
-            int widgetHeight = i == 0 ? OUT_HEIGHT + 3 : OUT_HEIGHT + 2;
-            FluidTanks.addExact(widgets, fluidsOut.get(i), OUT_X - 1, widgetY, OUT_WIDTH + 2, widgetHeight,
-                    capacity(fluidsOut.get(i)))
+        long total = 0;
+        for (EmiIngredient fluid : fluidsOut) {
+            total += fluid.getAmount();
+        }
+        long filled = 0;
+        int bottom = OUT_BOTTOM;
+        for (int i = fluidsOut.size() - 1; i >= 0; i--) {
+            EmiIngredient fluid = fluidsOut.get(i);
+            filled += fluid.getAmount();
+            int top = Math.min(bottom - 1, OUT_BOTTOM - (int) (OUT_HEIGHT * filled / Math.max(1, total)));
+            FluidTanks.addExact(widgets, fluid, OUT_X - 1, top - 1, OUT_WIDTH + 2, bottom - top + 2, capacity(fluid))
                     .recipeContext(this);
+            bottom = top;
         }
         if (itemsOut.isEmpty()) {
             RecipeSlots.addEmpty(widgets, ITEM_X, ITEM_Y);
