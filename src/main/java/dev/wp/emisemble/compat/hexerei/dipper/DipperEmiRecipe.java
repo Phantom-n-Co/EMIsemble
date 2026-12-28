@@ -72,7 +72,8 @@ public final class DipperEmiRecipe extends BasicEmiRecipe implements OwnFrameRec
         if (liquid.isEmpty() || liquid.getAmount() <= 0) {
             this.fluid = EmiStack.EMPTY;
         } else {
-            this.fluid = EmiStack.of(liquid.getFluid(), liquid.getComponentsPatch(), liquid.getAmount());
+            this.fluid = EmiStack.of(liquid.getFluid(), liquid.getComponentsPatch(),
+                    (long) liquid.getAmount() * (dips > 0 && dips < Integer.MAX_VALUE ? dips : 1));
             inputs.add(this.fluid);
         }
     }
@@ -86,7 +87,7 @@ public final class DipperEmiRecipe extends BasicEmiRecipe implements OwnFrameRec
 
         if (!fluid.isEmpty()) {
             widgets.addTank(fluid.copy(), FLUID_X - 1, FLUID_Y - 1, FLUID_WIDTH + 2, FLUID_HEIGHT + 2,
-                    (int) fluid.getAmount()).drawBack(false);
+                    (int) Math.min(Integer.MAX_VALUE, fluid.getAmount())).drawBack(false);
         }
 
         addTimes(widgets);
