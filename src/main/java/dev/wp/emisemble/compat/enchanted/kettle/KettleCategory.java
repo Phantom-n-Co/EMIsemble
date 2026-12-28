@@ -16,6 +16,7 @@ import net.favouriteless.enchanted.common.recipes.KettleRecipe;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 import java.util.List;
@@ -52,6 +53,8 @@ public final class KettleCategory {
         private static final int INPUT_X = 5;
         private static final int INPUT_Y = 5;
         private static final int INPUT_STEP = 20;
+        private static final int BOTTLE_X = 36;
+        private static final int BOTTLE_Y = 30;
         private static final int OUTPUT_X = 110;
         private static final int OUTPUT_Y = 30;
 
@@ -66,6 +69,7 @@ public final class KettleCategory {
 
         private final List<EmiStack> ingredients;
         private final EmiStack output;
+        private final EmiStack bottles;
         private final int power;
 
         private Page(RecipeHolder<KettleRecipe> holder) {
@@ -76,7 +80,13 @@ public final class KettleCategory {
             this.output = EmiStack.of(recipe.getResultItem(Minecraft.getInstance().level.registryAccess()));
             this.power = recipe.getPower();
 
+            this.bottles = recipe.requiresBottle() && !output.isEmpty()
+                    ? EmiStack.of(Items.GLASS_BOTTLE, output.getAmount()) : EmiStack.EMPTY;
+
             inputs.addAll(ingredients);
+            if (!bottles.isEmpty()) {
+                inputs.add(bottles);
+            }
             if (!output.isEmpty()) {
                 outputs.add(output);
             }
@@ -89,6 +99,9 @@ public final class KettleCategory {
 
             for (int i = 0; i < ingredients.size(); i++) {
                 RecipeSlots.add(widgets, ingredients.get(i), INPUT_X + INPUT_STEP * i, INPUT_Y);
+            }
+            if (!bottles.isEmpty()) {
+                RecipeSlots.add(widgets, bottles, BOTTLE_X, BOTTLE_Y);
             }
             RecipeSlots.add(widgets, output, OUTPUT_X, OUTPUT_Y).recipeContext(this);
 
