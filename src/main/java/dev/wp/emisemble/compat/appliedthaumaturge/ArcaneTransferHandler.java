@@ -107,10 +107,11 @@ final class ArcaneTransferHandler<M extends AbstractContainerMenu> implements St
         if (inputs == null || inputs.isEmpty()) {
             return null;
         }
-        int count = Math.min(inputs.size(), arcane ? ARCANE_INPUTS : CRAFTING_INPUTS);
+        // Always the whole grid: the server clears only the slots it is sent.
+        int count = arcane ? ARCANE_INPUTS : CRAFTING_INPUTS;
         List<List<ItemStack>> slots = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
-            EmiIngredient input = inputs.get(i);
+            EmiIngredient input = i < inputs.size() ? inputs.get(i) : EmiStack.EMPTY;
             slots.add(input.isEmpty() ? List.of() : input.getEmiStacks().stream()
                     .limit(MAX_CANDIDATES)
                     .map(EmiStack::getItemStack)
