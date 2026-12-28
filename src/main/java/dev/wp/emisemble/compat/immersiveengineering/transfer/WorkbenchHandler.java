@@ -77,7 +77,7 @@ public final class WorkbenchHandler implements MachineRecipeHandler<ModWorkbench
         ItemStack blueprint = blueprint(recipe);
         ModWorkbenchContainer menu = context.getScreenHandler();
         boolean reachable = !blueprint.isEmpty()
-                && (holds(menu, blueprint) || blueprintSlot(menu, blueprint) != null);
+                && (holds(menu, blueprint) || blueprintSlot(menu, blueprint) != null && canSwap(menu));
         return host(recipe) != null && reachable && context.getInventory().canCraft(recipe);
     }
 
@@ -95,10 +95,10 @@ public final class WorkbenchHandler implements MachineRecipeHandler<ModWorkbench
         ItemStack blueprint = blueprint(recipe);
         if (!blueprint.isEmpty() && !holds(menu, blueprint)) {
             Slot source = blueprintSlot(menu, blueprint);
-            if (source == null) {
+            if (source == null || !canSwap(menu) || !menu.getCarried().isEmpty()) {
                 return false;
             }
-            ClickSlots.quickMove(menu, source);
+            insert(menu, source);
             awaitRebind(recipe, context, 0);
             return true;
         }
@@ -160,6 +160,25 @@ public final class WorkbenchHandler implements MachineRecipeHandler<ModWorkbench
             return false;
         }
         return sameBlueprint(menu.slots.get(BLUEPRINT_SLOT).getItem(), blueprint);
+    }
+
+    private static boolean canSwap(ModWorkbenchContainer menu) {
+        return !menu.slots.isEmpty() && menu.slots.get(BLUEPRINT_SLOT).mayPickup(Minecraft.getInstance().player);
+    }
+
+    private static void insert(ModWorkbenchContainer menu, Slot source) {
+        int cell = source.getContainerSlot();
+        ClickSlots.pickup(menu, source);
+        ClickSlots.pickup(menu, menu.slots.get(BLUEPRINT_SLOT));
+        if (menu.getCarried().isEmpty()) {
+            return;
+        }
+        for (Slot slot : inventory(menu)) {
+            if (slot.getContainerSlot() == cell) {
+                ClickSlots.pickup(menu, slot);
+                return;
+            }
+        }
     }
 
     private static Slot blueprintSlot(ModWorkbenchContainer menu, ItemStack blueprint) {
