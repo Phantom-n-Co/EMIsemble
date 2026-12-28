@@ -19,9 +19,10 @@ import dev.wp.emisemble.utils.TranslatedCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -146,7 +147,8 @@ public final class AspectPages {
             return sources;
         }
 
-        Set<String> seen = new HashSet<>();
+        record Variant(Item item, DataComponentPatch components) {}
+        Set<Variant> seen = new HashSet<>();
         for (EmiStack emiStack : EmiApi.getIndexStacks()) {
             if (emiStack.isEmpty()) {
                 continue;
@@ -155,8 +157,7 @@ public final class AspectPages {
             if (stack.isEmpty()) {
                 continue;
             }
-            String key = BuiltInRegistries.ITEM.getKey(stack.getItem()) + "|" + stack.getComponents();
-            if (!seen.add(key)) {
+            if (!seen.add(new Variant(stack.getItem(), stack.getComponentsPatch()))) {
                 continue;
             }
 
@@ -164,7 +165,7 @@ public final class AspectPages {
             try {
                 aspects = index.of(stack);
             } catch (Throwable t) {
-                Emisemble.LOGGER.warn("Skipping stack {} while reading its aspects", key, t);
+                Emisemble.LOGGER.warn("Skipping stack {} while reading its aspects", stack, t);
                 continue;
             }
 

@@ -31,13 +31,12 @@ public abstract class EmiStackIndexGroupMixin {
         List<EmiStack> family = new ArrayList<>();
         List<EmiStack> rest = new ArrayList<>(stacks.size());
         int at = -1;
-        for (int i = 0; i < stacks.size(); i++) {
-            EmiStack stack = stacks.get(i);
+        for (EmiStack stack : stacks) {
             if (rank(stack, enabled) < 0) {
                 rest.add(stack);
             } else {
                 if (at < 0) {
-                    at = i;
+                    at = rest.size();
                 }
                 family.add(stack);
             }
