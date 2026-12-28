@@ -41,8 +41,14 @@ public final class Emisemble {
         if (FMLEnvironment.dist.isClient()) {
             ClientTicks.install();
             // A payload from the last server must not survive into a world whose server does not send one.
-            NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> AnimalPenData.clear());
+            NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> clearSynced());
         }
+    }
+
+    private static void clearSynced() {
+        SpiritDropsData.clear();
+        ResearchSync.clear();
+        AnimalPenData.clear();
     }
 
     /** Optional: a server may run this mod while its clients do not, and the payloads are server to client only. */

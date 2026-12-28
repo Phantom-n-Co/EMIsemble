@@ -9,9 +9,6 @@ import com.ovinter.mythsandlegends.api.research.ResearchDefinition;
 import com.ovinter.mythsandlegends.api.research.ResearchManager;
 import com.ovinter.mythsandlegends.api.research.Reward;
 import com.ovinter.mythsandlegends.item.custom.ResearchNotesItem;
-import dev.emi.emi.api.EmiApi;
-import dev.emi.emi.api.recipe.EmiRecipeManager;
-import dev.emi.emi.runtime.EmiReloadManager;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.network.Payloads;
 import dev.wp.emisemble.network.ResearchPayload;
@@ -26,19 +23,19 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Myths &amp; Legends builds its research table in a server-side reload listener, so an integrated server has it and a
  * remote one has to send it. The page data is pre-built here because the host's definition has no codec.
  */
 public final class ResearchSync {
-    private static final Map<ResourceLocation, ResearchPayload.Entry> SYNCED = new ConcurrentHashMap<>();
+    @Nullable
+    private static volatile List<ResearchPayload.Entry> synced;
 
     private ResearchSync() {}
 
@@ -47,11 +44,7 @@ public final class ResearchSync {
         if (!Emisemble.isAvailable("mythsandlegends")) {
             return;
         }
-        ResearchPayload payload = payload(event.getPlayerList().getServer().registryAccess());
-        if (payload.entries().isEmpty()) {
-            return;
-        }
-        Payloads.sync(event, payload);
+        Payloads.sync(event, payload(event.getPlayerList().getServer().registryAccess()));
     }
 
     private static ResearchPayload payload(RegistryAccess access) {
@@ -103,37 +96,29 @@ public final class ResearchSync {
                 List.copyOf(counts));
     }
 
-    /** Local definitions on an integrated server, the synced copies otherwise; empty when a remote server has no data. */
+    /** What the server sent, or the host's own definitions in single player. */
     public static List<ResearchPayload.Entry> views() {
-        List<ResearchDefinition> local = List.copyOf(ResearchManager.getAll());
-        RegistryAccess access = Minecraft.getInstance().level == null
-                ? null : Minecraft.getInstance().level.registryAccess();
-        if (access != null && !local.isEmpty()) {
-            List<ResearchPayload.Entry> entries = new ArrayList<>(local.size());
-            for (ResearchDefinition definition : local) {
-                entries.add(entry(definition, access));
-            }
-            return entries;
+        List<ResearchPayload.Entry> sent = synced;
+        if (sent != null) {
+            return sent;
         }
-        return List.copyOf(SYNCED.values());
+        Minecraft client = Minecraft.getInstance();
+        if (!client.hasSingleplayerServer() || client.level == null) {
+            return List.of();
+        }
+        List<ResearchPayload.Entry> entries = new ArrayList<>();
+        for (ResearchDefinition definition : List.copyOf(ResearchManager.getAll())) {
+            entries.add(entry(definition, client.level.registryAccess()));
+        }
+        return entries;
     }
 
-    /** Stores what the server sent and rebakes EMI when the category is already registered. */
     public static void accept(ResearchPayload payload) {
-        try {
-            if (!ResearchManager.getAll().isEmpty()) {
-                return;
-            }
-            for (ResearchPayload.Entry entry : payload.entries()) {
-                SYNCED.put(entry.id(), entry);
-            }
-            EmiRecipeManager manager = EmiApi.getRecipeManager();
-            if (manager != null && !manager.getCategories().isEmpty()) {
-                EmiReloadManager.reload();
-            }
-        } catch (Throwable t) {
-            Emisemble.LOGGER.warn("mythsandlegends: could not apply the synced research data", t);
-        }
+        synced = List.copyOf(payload.entries());
+    }
+
+    public static void clear() {
+        synced = null;
     }
 
     private static ItemStack enchantedBook(EnchantedBookReward reward, RegistryAccess access) {

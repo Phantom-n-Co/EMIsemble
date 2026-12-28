@@ -22,11 +22,7 @@ public final class SpiritDropsSync {
         if (!Emisemble.isAvailable("malum")) {
             return;
         }
-        SpiritDropsPayload payload = payload();
-        if (payload.entries().isEmpty()) {
-            return;
-        }
-        Payloads.sync(event, payload);
+        Payloads.sync(event, payload());
     }
 
     private static SpiritDropsPayload payload() {
