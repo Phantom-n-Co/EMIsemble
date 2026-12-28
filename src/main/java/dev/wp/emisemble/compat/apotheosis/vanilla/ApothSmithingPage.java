@@ -20,7 +20,9 @@ import dev.shadowsoffire.apotheosis.socket.SocketedGems;
 import dev.shadowsoffire.apotheosis.socket.gem.Purity;
 import dev.shadowsoffire.apotheosis.tiers.GenContext;
 import dev.shadowsoffire.apotheosis.util.GemIngredient;
+import dev.shadowsoffire.apotheosis.util.SizedUpgradeRecipe;
 import dev.wp.emisemble.Emisemble;
+import dev.wp.emisemble.utils.IngredientAmounts;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -53,15 +55,24 @@ final class ApothSmithingPage implements EmiRecipe {
     private static final int HEIGHT = 18;
 
     private final ResourceLocation id;
+    private final EmiIngredient template;
     private final EmiIngredient base;
     private final EmiIngredient addition;
     private final List<EmiStack> outputs;
+    private final boolean sample;
 
     private ApothSmithingPage(ResourceLocation id, EmiIngredient base, EmiIngredient addition, List<EmiStack> outputs) {
+        this(id, EmiStack.EMPTY, base, addition, outputs, true);
+    }
+
+    private ApothSmithingPage(ResourceLocation id, EmiIngredient template, EmiIngredient base, EmiIngredient addition,
+                              List<EmiStack> outputs, boolean sample) {
         this.id = id;
+        this.template = template;
         this.base = base;
         this.addition = addition;
         this.outputs = List.copyOf(outputs);
+        this.sample = sample;
     }
 
     private ApothSmithingPage(ResourceLocation id, ItemStack base, ItemStack addition, ItemStack output) {
@@ -76,6 +87,12 @@ final class ApothSmithingPage implements EmiRecipe {
         ItemStack base = socketableSample();
         ItemStack gem = gemFor(base);
         return new ApothSmithingPage(id, base, gem, socketGem(base, gem));
+    }
+
+    /** {@code SizedUpgradeRecipe}, whose material count the vanilla fields EMI reads do not carry. */
+    static ApothSmithingPage sizedUpgrade(ResourceLocation id, SizedUpgradeRecipe recipe) {
+        return new ApothSmithingPage(id, EmiIngredient.of(recipe.template()), EmiIngredient.of(recipe.base()),
+                IngredientAmounts.of(recipe.addition()), List.of(EmiStack.of(recipe.result())), false);
     }
 
     /** {@code AddSocketsExtension}: a plain item in, the same item one socket richer. */
@@ -231,10 +248,10 @@ final class ApothSmithingPage implements EmiRecipe {
         return this.id;
     }
 
-    /** The template slot is empty: none of these recipes takes one, matching the host's {@code Ingredient.EMPTY}. */
+    /** Only a sized upgrade takes a template; the others leave the slot empty, as the host does. */
     @Override
     public List<EmiIngredient> getInputs() {
-        return List.of(EmiStack.EMPTY, this.base, this.addition);
+        return List.of(this.template, this.base, this.addition);
     }
 
     @Override
@@ -255,13 +272,13 @@ final class ApothSmithingPage implements EmiRecipe {
     /** An affixed item cannot be decomposed into a crafting tree, and the socket pages' inputs are samples too. */
     @Override
     public boolean supportsRecipeTree() {
-        return false;
+        return !this.sample;
     }
 
     @Override
     public void addWidgets(WidgetHolder widgets) {
         widgets.addTexture(EmiTexture.EMPTY_ARROW, 62, 1);
-        widgets.addSlot(EmiStack.EMPTY, 0, 0);
+        widgets.addSlot(this.template, 0, 0);
         widgets.addSlot(this.base, 18, 0);
         widgets.addSlot(this.addition, 36, 0);
         widgets.addSlot(this.outputs.size() == 1 ? this.outputs.getFirst() : new ListEmiIngredient(this.outputs, 1), 94, 0)
