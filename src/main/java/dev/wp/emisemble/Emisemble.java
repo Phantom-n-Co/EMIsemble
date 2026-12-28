@@ -1,6 +1,5 @@
 package dev.wp.emisemble;
 
-import dev.wp.emisemble.compat.gateways.GatewaysSync;
 import dev.wp.emisemble.compat.animalpen.AnimalPenData;
 import dev.wp.emisemble.compat.animalpen.AnimalPenSync;
 import dev.wp.emisemble.compat.immersiveengineering.transfer.WorkbenchCraftPayload;
@@ -9,7 +8,6 @@ import dev.wp.emisemble.compat.malum.spirit_drops.SpiritDropsSync;
 import dev.wp.emisemble.compat.mythsandlegends.research.ResearchSync;
 import dev.wp.emisemble.config.EmisembleConfig;
 import dev.wp.emisemble.network.AnimalPenPayload;
-import dev.wp.emisemble.network.GatewaysPayload;
 import dev.wp.emisemble.network.ResearchPayload;
 import dev.wp.emisemble.network.SpiritDropsPayload;
 import dev.wp.emisemble.utils.ClientTicks;
@@ -36,7 +34,6 @@ public final class Emisemble {
         bus.addListener(Emisemble::registerPayloads);
         NeoForge.EVENT_BUS.addListener(SpiritDropsSync::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(ResearchSync::onDatapackSync);
-        NeoForge.EVENT_BUS.addListener(GatewaysSync::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(AnimalPenSync::onDatapackSync);
         if (FMLEnvironment.dist.isClient()) {
             ClientTicks.install();
@@ -58,8 +55,6 @@ public final class Emisemble {
                 (payload, context) -> SpiritDropsData.accept(payload));
         registrar.playToClient(ResearchPayload.TYPE, ResearchPayload.STREAM_CODEC,
                 (payload, context) -> ResearchSync.accept(payload));
-        registrar.playToClient(GatewaysPayload.TYPE, GatewaysPayload.STREAM_CODEC,
-                (payload, context) -> GatewaysSync.accept(payload));
         registrar.playToClient(AnimalPenPayload.TYPE, AnimalPenPayload.STREAM_CODEC,
                 (payload, context) -> AnimalPenData.accept(payload));
         registrar.playToServer(WorkbenchCraftPayload.TYPE, WorkbenchCraftPayload.STREAM_CODEC,
