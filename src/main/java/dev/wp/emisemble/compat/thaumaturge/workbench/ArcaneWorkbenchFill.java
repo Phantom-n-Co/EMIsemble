@@ -18,6 +18,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -159,7 +160,7 @@ final class ArcaneWorkbenchFill {
     }
 
     private void chooseWand() {
-        if (this.wandSlot == null) {
+        if (this.wandSlot == null || this.costs == null) {
             return;
         }
         boolean anyCost = false;
@@ -221,9 +222,9 @@ final class ArcaneWorkbenchFill {
     }
 
     private int batches(int amount) {
-        List<EmiStack> picks = new ArrayList<>(GRID_CELLS);
-        for (int i = 0; i < GRID_CELLS; i++) {
-            picks.add(pick(i));
+        List<EmiStack> picks = new ArrayList<>(Collections.nCopies(GRID_CELLS, null));
+        for (int i : strictestFirst()) {
+            picks.set(i, pick(i, picks));
         }
         int max = Integer.MAX_VALUE;
         for (int i = 0; i < GRID_CELLS; i++) {
@@ -254,15 +255,21 @@ final class ArcaneWorkbenchFill {
         return amount == Integer.MAX_VALUE ? max : Math.min(max, amount + present());
     }
 
-    /** The stack with the most to spend, as EMI's filler resolves a cell. */
-    private EmiStack pick(int cell) {
+    /** The stack with the most to spend per cell already using it, as EMI's filler resolves a cell. */
+    private EmiStack pick(int cell, List<EmiStack> picks) {
         EmiStack best = null;
         int bestCount = -1;
         for (EmiStack candidate : targets.get(cell).getEmiStacks()) {
             if (candidate.isEmpty()) {
                 continue;
             }
-            int available = count(candidate, cells) + count(candidate, inventory);
+            int copies = 1;
+            for (EmiStack other : picks) {
+                if (other != null && other.isEqual(candidate)) {
+                    copies++;
+                }
+            }
+            int available = (count(candidate, cells) + count(candidate, inventory)) / copies;
             if (available > bestCount) {
                 bestCount = available;
                 best = candidate;
@@ -312,18 +319,24 @@ final class ArcaneWorkbenchFill {
                 return false;
             }
         }
-        for (int i = 0; i < GRID_CELLS; i++) {
-            EmiIngredient target = targets.get(i);
-            if (target.isEmpty()) {
-                continue;
-            }
-            Slot cell = cells.get(i);
-            int missing = batches - Math.min(at(cell).getCount(), batches);
-            if (missing > 0 && !topUp(cell, target, missing, batches)) {
+        for (int i : strictestFirst()) {
+            if (at(cells.get(i)).getCount() < batches && !topUp(cells.get(i), targets.get(i), batches)) {
                 return false;
             }
         }
         return true;
+    }
+
+    /** The filled cells, the ones with the fewest choices first, so a tag never takes what another cell needs. */
+    private List<Integer> strictestFirst() {
+        List<Integer> order = new ArrayList<>(GRID_CELLS);
+        for (int i = 0; i < GRID_CELLS; i++) {
+            if (!targets.get(i).isEmpty()) {
+                order.add(i);
+            }
+        }
+        order.sort(Comparator.comparingInt(i -> targets.get(i).getEmiStacks().size()));
+        return order;
     }
 
     private int home(int cell, ItemStack stack) {
@@ -338,26 +351,63 @@ final class ArcaneWorkbenchFill {
         return -1;
     }
 
-    private boolean topUp(Slot cell, EmiIngredient target, int missing, int batches) {
+    private boolean topUp(Slot cell, EmiIngredient target, int batches) {
+        ItemStack variant = variant(cell, target, batches);
+        if (variant.isEmpty()) {
+            return false;
+        }
+        if (!at(cell).isEmpty() && !ItemStack.isSameItemSameComponents(at(cell), variant) && !evict(cell)) {
+            return false;
+        }
+        int missing = batches - at(cell).getCount();
         for (Slot other : cells) {
-            if (other == cell || !matches(target, at(other))) {
-                continue;
-            }
-            // A cell only has spares above the batch count; taking below it steals what was just placed there.
-            missing -= moveCount(other, cell, Math.min(missing, at(other).getCount() - batches));
-            if (missing <= 0) {
-                return true;
+            if (other != cell && ItemStack.isSameItemSameComponents(at(other), variant)) {
+                // A cell only has spares above the batch count; taking below it steals what was just placed there.
+                missing -= moveCount(other, cell, Math.min(missing, at(other).getCount() - batches));
             }
         }
         for (Slot slot : inventory) {
-            if (matches(target, at(slot))) {
+            if (ItemStack.isSameItemSameComponents(at(slot), variant)) {
                 missing -= moveCount(slot, cell, missing);
             }
-            if (missing <= 0) {
-                return true;
+        }
+        return missing <= 0;
+    }
+
+    /** The stack in the cell while it lasts, else the matching one with the most to spare; a cell cannot mix two. */
+    private ItemStack variant(Slot cell, EmiIngredient target, int batches) {
+        ItemStack current = at(cell);
+        if (!current.isEmpty() && current.getCount() + spare(current, cell, batches) >= batches) {
+            return current.copy();
+        }
+        ItemStack best = ItemStack.EMPTY;
+        int most = batches - 1;
+        List<Slot> sources = new ArrayList<>(inventory);
+        sources.addAll(cells);
+        for (Slot slot : sources) {
+            ItemStack stack = at(slot);
+            int spare = matches(target, stack) ? spare(stack, cell, batches) : 0;
+            if (spare > most) {
+                best = stack.copy();
+                most = spare;
             }
         }
-        return false;
+        return best;
+    }
+
+    private int spare(ItemStack stack, Slot cell, int batches) {
+        int spare = 0;
+        for (Slot slot : inventory) {
+            if (ItemStack.isSameItemSameComponents(at(slot), stack)) {
+                spare += at(slot).getCount();
+            }
+        }
+        for (Slot other : cells) {
+            if (other != cell && ItemStack.isSameItemSameComponents(at(other), stack)) {
+                spare += Math.max(0, at(other).getCount() - batches);
+            }
+        }
+        return spare;
     }
 
     private boolean crystals(int batches) {
