@@ -7,6 +7,7 @@ import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.VanillaEmiRecipeCategories;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.utils.MachineRecipeHandler;
+import dev.wp.emisemble.utils.PartialFillRecipe;
 import net.minecraft.world.inventory.Slot;
 
 import java.util.List;
@@ -50,6 +51,7 @@ public final class CraftingTableHandler implements MachineRecipeHandler<Crafting
 
     @Override
     public boolean supportsRecipe(EmiRecipe recipe) {
-        return recipe.getCategory() == VanillaEmiRecipeCategories.CRAFTING && recipe.supportsRecipeTree();
+        return recipe.getCategory() == VanillaEmiRecipeCategories.CRAFTING
+                && (recipe.supportsRecipeTree() || recipe instanceof PartialFillRecipe);
     }
 }
