@@ -106,6 +106,11 @@ public final class SpellstoneCompat {
                 slots.add(menu.slots.get(DEBRIS));
             }
             slots.add(menu.slots.get(page.fragmentation() ? SPELLSTONE : CORE));
+            for (Slot slot : getCraftingSlots(menu)) {
+                if (!slots.contains(slot)) {
+                    slots.add(slot);
+                }
+            }
             return slots;
         }
 

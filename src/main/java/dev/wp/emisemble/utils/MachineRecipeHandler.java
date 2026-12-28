@@ -15,7 +15,22 @@ public interface MachineRecipeHandler<T extends AbstractContainerMenu> extends S
 
     @Override
     default boolean craft(EmiRecipe recipe, EmiCraftContext<T> context) {
-        return fill(recipe, context, context.getDestination());
+        T menu = context.getScreenHandler();
+        Slot output = getOutputSlot(menu);
+        EmiCraftContext.Destination destination = context.getDestination();
+        if (destination == EmiCraftContext.Destination.NONE || output == null
+                || output.getContainerSlot() == output.index) {
+            return fill(recipe, context, destination);
+        }
+        if (!fill(recipe, context, EmiCraftContext.Destination.NONE)) {
+            return false;
+        }
+        if (destination == EmiCraftContext.Destination.CURSOR) {
+            ClickSlots.pickup(menu, output);
+        } else {
+            ClickSlots.quickMove(menu, output);
+        }
+        return true;
     }
 
     default boolean fill(EmiRecipe recipe, EmiCraftContext<T> context, EmiCraftContext.Destination destination) {

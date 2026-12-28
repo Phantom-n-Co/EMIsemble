@@ -4,11 +4,14 @@ import auviotre.enigmatic.legacy.contents.crafting.SpellstoneTableRecipe;
 import auviotre.enigmatic.legacy.registries.EnigmaticItems;
 import auviotre.enigmatic.legacy.registries.EnigmaticTags;
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
+import dev.emi.emi.api.recipe.EmiPlayerInventory;
+import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.stack.ListEmiIngredient;
 import dev.emi.emi.api.widget.WidgetHolder;
+import dev.wp.emisemble.utils.PartialFillRecipe;
 import dev.wp.emisemble.utils.RecipeSlots;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.NonNullList;
@@ -21,9 +24,10 @@ import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.jetbrains.annotations.Nullable;
 
 /** One spellstone page, 132x80: seven ring cells round the core, the debris cost and the result. */
-public final class SpellstoneEmiRecipe extends BasicEmiRecipe {
+public final class SpellstoneEmiRecipe extends BasicEmiRecipe implements PartialFillRecipe {
     private static final int[][] RING_CELLS = {
             {38, 52}, {31, 32}, {38, 12}, {58, 5}, {78, 12}, {85, 32}, {78, 52}
     };
@@ -104,6 +108,41 @@ public final class SpellstoneEmiRecipe extends BasicEmiRecipe {
             stacks.add(EmiStack.of(items[(j + cell) % items.length]));
         }
         return new ListEmiIngredient(stacks, 1L);
+    }
+
+    @Override
+    @Nullable
+    public EmiRecipe filled(EmiPlayerInventory inventory) {
+        if (!recipe.isAllDifferent()) {
+            return this;
+        }
+        List<EmiStack> picks = new ArrayList<>(ring.size());
+        if (!pick(inventory, picks)) {
+            return null;
+        }
+        SpellstoneEmiRecipe page = new SpellstoneEmiRecipe(category, id, recipe);
+        for (int i = 0; i < picks.size(); i++) {
+            page.ring.set(i, picks.get(i));
+            page.inputs.set(i, picks.get(i));
+        }
+        return page;
+    }
+
+    private boolean pick(EmiPlayerInventory inventory, List<EmiStack> picks) {
+        if (picks.size() == ring.size()) {
+            return true;
+        }
+        for (EmiStack stack : ring.get(picks.size()).getEmiStacks()) {
+            if (picks.contains(stack) || !inventory.inventory.containsKey(stack)) {
+                continue;
+            }
+            picks.add(stack);
+            if (pick(inventory, picks)) {
+                return true;
+            }
+            picks.removeLast();
+        }
+        return false;
     }
 
     int ringCount() {
