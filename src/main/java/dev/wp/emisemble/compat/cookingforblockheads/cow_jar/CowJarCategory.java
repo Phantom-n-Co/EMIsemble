@@ -50,16 +50,17 @@ public final class CowJarCategory {
         private static final int WIDTH = 150;
         private static final int HEIGHT = 110;
 
+        private final EmiStack anvil;
         private final EmiStack milk;
         private final EmiStack cowJar;
 
         private Page() {
             super(CATEGORY, EmiRecipes.synthetic(ID), WIDTH, HEIGHT);
-            EmiStack anvil = EmiStack.of(new ItemStack(Items.ANVIL));
+            this.anvil = EmiStack.of(new ItemStack(Items.ANVIL));
             this.milk = EmiStack.of(new ItemStack(ModBlocks.milkJar));
             this.cowJar = EmiStack.of(new ItemStack(ModBlocks.cowJar));
-            inputs.add(anvil);
-            outputs.add(milk);
+            catalysts.add(anvil);
+            inputs.add(milk);
             outputs.add(cowJar);
         }
 
@@ -67,9 +68,9 @@ public final class CowJarCategory {
         public void addWidgets(WidgetHolder widgets) {
             AlphaTextures.add(widgets, TEXTURE, 256, 0, 0, WIDTH, HEIGHT, 0, 0);
 
-            // Only the anvil slot is bare; the host asked for a slot frame behind each output.
-            RecipeSlots.add(widgets, inputs.getFirst(), 65, 1);
-            RecipeSlots.addFramed(widgets, milk, 65, 77).recipeContext(this);
+            // Only the anvil slot is bare; the host asked for a slot frame behind each jar.
+            RecipeSlots.add(widgets, anvil, 65, 1);
+            RecipeSlots.addFramed(widgets, milk, 65, 77);
             RecipeSlots.addFramed(widgets, cowJar, 123, 77).recipeContext(this);
         }
     }
