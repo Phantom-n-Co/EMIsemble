@@ -26,13 +26,15 @@ public final class CokerUnitEmiRecipe extends BasicEmiRecipe {
     private static final int TEXT_Y = 30;
     private static final int TEXT_LINE = 9;
     private static final int TEXT_COLOR = 0xFFFFFFFF;
+    private static final int FLOOD_TICKS = 2;
+    private static final int DUMP_TICKS = 5;
 
     private final EmiIngredient itemIn;
     private final EmiIngredient fluidIn;
     private final EmiStack itemOut;
     private final EmiIngredient fluidOut;
     private final EmiStack fluidOutStack;
-    private final int time;
+    private final int displayTime;
     private final int energyPerTick;
 
     public CokerUnitEmiRecipe(EmiRecipeCategory category, ResourceLocation id, CokerUnitRecipe recipe) {
@@ -42,8 +44,9 @@ public final class CokerUnitEmiRecipe extends BasicEmiRecipe {
         this.itemOut = EmiStack.of(recipe.getOutputItem());
         this.fluidOut = FluidTanks.of(recipe.getOutputFluid());
         this.fluidOutStack = FluidTanks.stack(recipe.getOutputFluid());
-        this.time = recipe.getTotalProcessTime();
-        this.energyPerTick = this.time <= 0 ? 0 : recipe.getTotalProcessEnergy() / this.time;
+        int time = recipe.getTotalProcessTime();
+        this.displayTime = (time + FLOOD_TICKS + DUMP_TICKS) * recipe.getInputItem().getCount();
+        this.energyPerTick = time <= 0 ? 0 : recipe.getTotalProcessEnergy() / time;
 
         inputs.add(itemIn);
         if (!fluidIn.isEmpty()) {
@@ -71,7 +74,7 @@ public final class CokerUnitEmiRecipe extends BasicEmiRecipe {
         }
         // The item row sits at y=58 here, so the numbers go beside the tanks instead of under them.
         widgets.addText(IeText.energyPerTick(energyPerTick), TEXT_X, TEXT_Y, 0xFFFFFFFF, false);
-        widgets.addText(IeText.seconds(time), TEXT_X, TEXT_Y + TEXT_LINE, 0xFFFFFFFF, false);
+        widgets.addText(IeText.seconds(displayTime), TEXT_X, TEXT_Y + TEXT_LINE, 0xFFFFFFFF, false);
     }
 
     /** JEI passes capacity 0 here, which sizes the tank to the recipe; an empty-looking tank reads as a bug. */
