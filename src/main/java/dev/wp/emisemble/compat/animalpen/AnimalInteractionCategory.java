@@ -121,8 +121,8 @@ public final class AnimalInteractionCategory {
         public void addWidgets(WidgetHolder widgets) {
             int previewY = (getDisplayHeight() - PREVIEW_H) / 2;
             widgets.addDrawable(PREVIEW_X, previewY, PREVIEW_W, PREVIEW_H, (draw, mouseX, mouseY, delta) ->
-                    EntityPreview.draw(draw, view.entity(), preview(), mouseX, mouseY,
-                            PREVIEW_X, previewY, PREVIEW_W, PREVIEW_H));
+                    EntityPreview.draw(draw, view.entity(), preview(), mouseX - PREVIEW_X, mouseY - previewY,
+                            PREVIEW_W, PREVIEW_H));
             widgets.addTooltip((mouseX, mouseY) -> EntityPreview.tooltip(view.entity()),
                     PREVIEW_X, previewY, PREVIEW_W, PREVIEW_H);
 

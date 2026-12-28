@@ -9,7 +9,6 @@ import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.utils.EntityPreview;
 import dev.wp.emisemble.utils.RecipeSlots;
 import dev.wp.emisemble.utils.TranslatedCategory;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
@@ -21,7 +20,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 
 /**
  * Spirit drops: the entries Malum's reload listener holds on an integrated server, or the copy a server running this
@@ -72,10 +70,10 @@ public final class SpiritDropsCompat {
         private static final int HEIGHT = 54;
         private static final int COLUMNS = 4;
         private static final int SLOT = 18;
-        private static final Map<EntityType<?>, LivingEntity> CACHE = new WeakHashMap<>();
 
         private final ResourceLocation entityId;
         private final ItemStack egg;
+        private LivingEntity preview;
 
         Page(ResourceLocation entityId, List<ItemStack> drops) {
             super(CATEGORY, ResourceLocation.fromNamespaceAndPath(ID.getNamespace(),
@@ -112,21 +110,15 @@ public final class SpiritDropsCompat {
                         startY + (i / COLUMNS) * SLOT).recipeContext(this);
             }
             widgets.addDrawable(3, 2, 40, 50, (draw, mouseX, mouseY, delta) ->
-                    EntityPreview.draw(draw, entityId, preview(), mouseX, mouseY, 3, 2, 40, 50));
+                    EntityPreview.draw(draw, entityId, preview(), mouseX - 3, mouseY - 2, 40, 50));
             widgets.addTooltip((mouseX, mouseY) -> EntityPreview.tooltip(entityId), 3, 2, 40, 50);
         }
 
         private LivingEntity preview() {
-            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(entityId);
-            Minecraft client = Minecraft.getInstance();
-            if (type == null || client.level == null) {
-                return null;
+            if (this.preview == null) {
+                this.preview = EntityPreview.create(entityId, null);
             }
-            try {
-                return CACHE.computeIfAbsent(type, t -> t.create(client.level) instanceof LivingEntity living ? living : null);
-            } catch (Throwable t) {
-                return null;
-            }
+            return this.preview;
         }
     }
 }

@@ -41,14 +41,15 @@ public final class EntityPreview {
         return null;
     }
 
+    /** Drawn from the widget's own corner, which EMI has already moved to; the mouse is relative to that corner. */
     public static void draw(GuiGraphics draw, ResourceLocation entityId, LivingEntity entity, float mouseX, float mouseY,
-                            int x, int y, int width, int height) {
+                            int width, int height) {
         if (entity == null) {
-            drawName(draw, entityId, x, y, width, height);
+            drawName(draw, entityId, width, height);
             return;
         }
-        float centerX = x + width / 2.0F;
-        float centerY = y + height / 2.0F;
+        float centerX = width / 2.0F;
+        float centerY = height / 2.0F;
         // Fit both dimensions: a wide animal (horse, cow) overflows a box sized on its height alone.
         float fit = Math.min((width - 4.0F) / Math.max(entity.getBbWidth(), 0.1F),
                 (height - 4.0F) / Math.max(entity.getBbHeight(), 0.1F));
@@ -84,15 +85,15 @@ public final class EntityPreview {
                 : List.of(ClientTooltipComponent.create(type.getDescription().getVisualOrderText()));
     }
 
-    private static void drawName(GuiGraphics draw, ResourceLocation entityId, int x, int y, int width, int height) {
+    private static void drawName(GuiGraphics draw, ResourceLocation entityId, int width, int height) {
         EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(entityId);
         if (type == null) {
             return;
         }
         Component name = type.getDescription();
         int textWidth = Minecraft.getInstance().font.width(name);
-        float centerX = x + width / 2.0F;
-        float centerY = y + height / 2.0F;
+        float centerX = width / 2.0F;
+        float centerY = height / 2.0F;
         if (textWidth <= width - 2) {
             draw.drawString(Minecraft.getInstance().font, name, (int) centerX - textWidth / 2, (int) centerY - 4,
                     0xFFFFFF);
