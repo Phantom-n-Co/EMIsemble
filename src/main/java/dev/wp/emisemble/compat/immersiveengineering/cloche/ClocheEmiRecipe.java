@@ -67,7 +67,7 @@ public final class ClocheEmiRecipe extends BasicEmiRecipe {
         }
 
         if (!seed.isEmpty()) {
-            inputs.add(seed);
+            catalysts.add(seed);
         }
         if (!fluid.isEmpty()) {
             inputs.add(fluid);

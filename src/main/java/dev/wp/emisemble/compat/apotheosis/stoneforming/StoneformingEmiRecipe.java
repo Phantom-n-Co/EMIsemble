@@ -57,6 +57,11 @@ final class StoneformingEmiRecipe extends BasicEmiRecipe {
     }
 
     @Override
+    public boolean supportsRecipeTree() {
+        return false;
+    }
+
+    @Override
     public void addWidgets(WidgetHolder widgets) {
         // JEI centres in a 140-wide area from x = 0 and EMI centres on the x it is given, so both anchor the middle.
         widgets.addText(this.title, WIDTH / 2, TITLE_Y, TITLE_COLOUR, false)

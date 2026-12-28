@@ -51,6 +51,11 @@ public final class DawnstoneAnvilPage extends BasicEmiRecipe {
     }
 
     @Override
+    public boolean supportsRecipeTree() {
+        return results.size() <= 1 && super.supportsRecipeTree();
+    }
+
+    @Override
     public void addWidgets(WidgetHolder widgets) {
         AlphaTextures.add(widgets, TEXTURE, SHEET, 0, 0, WIDTH, HEIGHT, 0, 0);
         slot(widgets, tops, TOP_X, TOP_Y).recipeContext(this);

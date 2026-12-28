@@ -47,7 +47,7 @@ public final class RefineryEmiRecipe extends BasicEmiRecipe {
             inputs.add(input1);
         }
         if (!catalyst.isEmpty()) {
-            inputs.add(catalyst);
+            catalysts.add(catalyst);
         }
         if (!output.isEmpty()) {
             outputs.add(output);

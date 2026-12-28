@@ -105,6 +105,11 @@ public final class GemCuttingEmiRecipe extends BasicEmiRecipe {
     }
 
     @Override
+    public boolean supportsRecipeTree() {
+        return cyclePurity == null && super.supportsRecipeTree();
+    }
+
+    @Override
     public void addWidgets(WidgetHolder widgets) {
         AlphaTextures.add(widgets, GemCuttingCompat.TEXTURE, GemCuttingCompat.SHEET,
                 0, 0, GemCuttingCompat.WIDTH, GemCuttingCompat.HEIGHT, 0, 0);

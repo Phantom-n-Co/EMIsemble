@@ -136,6 +136,11 @@ public final class EnchantingEmiRecipe extends BasicEmiRecipe {
     }
 
     @Override
+    public boolean supportsRecipeTree() {
+        return charmPool == null && super.supportsRecipeTree();
+    }
+
+    @Override
     public void addWidgets(WidgetHolder widgets) {
         AlphaTextures.add(widgets, ApothicEnchantingCompat.TEXTURE, ApothicEnchantingCompat.SHEET,
                 0, 0, ApothicEnchantingCompat.WIDTH, ApothicEnchantingCompat.HEIGHT, 0, 0);

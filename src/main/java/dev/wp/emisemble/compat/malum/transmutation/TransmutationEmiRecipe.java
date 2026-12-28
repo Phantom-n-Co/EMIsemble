@@ -51,6 +51,11 @@ public final class TransmutationEmiRecipe extends BasicEmiRecipe implements OwnF
     }
 
     @Override
+    public boolean supportsRecipeTree() {
+        return outputs.size() <= 1 && super.supportsRecipeTree();
+    }
+
+    @Override
     public void addWidgets(WidgetHolder widgets) {
         AlphaTextures.add(widgets, TransmutationCompat.TEXTURE, TransmutationCompat.SHEET,
                 -4, -4, TransmutationCompat.WIDTH + 8, TransmutationCompat.HEIGHT + 8, 0, 0);

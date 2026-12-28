@@ -13,6 +13,7 @@ import dev.emi.emi.api.widget.WidgetHolder;
 import dev.wp.emisemble.compat.cognition.CognitionCompat;
 import dev.wp.emisemble.utils.AlphaTextures;
 import dev.wp.emisemble.utils.RecipeSlots;
+import dev.wp.emisemble.utils.Remainders;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -135,7 +136,13 @@ public final class MetamorphosisEmiRecipe extends BasicEmiRecipe {
     }
 
     private static EmiIngredient counted(Ingredient ingredient, int count) {
-        return ingredient.isEmpty() ? EmiStack.EMPTY : EmiIngredient.of(ingredient, count);
+        return ingredient.isEmpty() ? EmiStack.EMPTY : Remainders.kept(EmiIngredient.of(ingredient, count),
+                stack -> stack.is(RegisterItems.TRANSFORMING_FOCUS.get()));
+    }
+
+    @Override
+    public boolean supportsRecipeTree() {
+        return !nameFormatting && super.supportsRecipeTree();
     }
 
     @Override

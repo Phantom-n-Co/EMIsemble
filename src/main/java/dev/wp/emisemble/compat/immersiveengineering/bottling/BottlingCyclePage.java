@@ -92,6 +92,11 @@ public final class BottlingCyclePage extends BasicEmiRecipe {
     }
 
     @Override
+    public boolean supportsRecipeTree() {
+        return false;
+    }
+
+    @Override
     public void addWidgets(WidgetHolder widgets) {
         BottlingCategory.machine(widgets);
 

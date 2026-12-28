@@ -61,6 +61,11 @@ final class AspectFromStacksEmiRecipe extends BasicEmiRecipe {
     }
 
     @Override
+    public boolean supportsRecipeTree() {
+        return false;
+    }
+
+    @Override
     public void addWidgets(WidgetHolder widgets) {
         // Both pieces first: JEI draws the category before the slots, so the chips stay on top of the page.
         ThaumaturgeCompat.art(widgets, FRAME_X, FRAME_Y, FRAME_SIZE, FRAME_SIZE, FRAME_U, FRAME_V);

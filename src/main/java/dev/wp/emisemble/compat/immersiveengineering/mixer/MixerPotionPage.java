@@ -93,6 +93,11 @@ public final class MixerPotionPage extends BasicEmiRecipe {
     }
 
     @Override
+    public boolean supportsRecipeTree() {
+        return false;
+    }
+
+    @Override
     public void addWidgets(WidgetHolder widgets) {
         MixerCategory.page(widgets);
         FluidTanks.addGenerated(widgets, random -> variant(random).input(), this.unique, MixerEmiRecipe.FLUID_INPUT_X,

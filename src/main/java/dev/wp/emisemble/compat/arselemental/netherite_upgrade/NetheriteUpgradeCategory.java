@@ -90,6 +90,11 @@ public final class NetheriteUpgradeCategory {
         }
 
         @Override
+        public boolean supportsRecipeTree() {
+            return outputs.size() <= 1 && super.supportsRecipeTree();
+        }
+
+        @Override
         public void addWidgets(WidgetHolder widgets) {
             RingSlots.add(widgets, ring, RING_X, RING_Y, CENTRE_X, CENTRE_Y);
             RecipeSlots.addFramed(widgets, reagent, CENTRE_X, CENTRE_Y);

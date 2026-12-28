@@ -62,6 +62,11 @@ final class SalvagingEmiRecipe extends BasicEmiRecipe {
     }
 
     @Override
+    public boolean supportsRecipeTree() {
+        return false;
+    }
+
+    @Override
     public void addWidgets(WidgetHolder widgets) {
         widgets.addTexture(TEXTURE, 0, 0, WIDTH, HEIGHT, 0, 0);
         RecipeSlots.add(widgets, this.input, INPUT_X, INPUT_Y);

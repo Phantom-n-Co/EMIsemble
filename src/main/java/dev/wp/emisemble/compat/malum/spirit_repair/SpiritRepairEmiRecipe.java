@@ -66,6 +66,11 @@ final class SpiritRepairEmiRecipe extends BasicEmiRecipe implements OwnFrameReci
     }
 
     @Override
+    public boolean supportsRecipeTree() {
+        return false;
+    }
+
+    @Override
     public void addWidgets(WidgetHolder widgets) {
         AlphaTextures.add(widgets, SpiritRepairCompat.TEXTURE, SpiritRepairCompat.SHEET,
                 -4, -4, SpiritRepairCompat.WIDTH + 8, SpiritRepairCompat.HEIGHT + 8, 1, 0);

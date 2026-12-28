@@ -78,7 +78,7 @@ public final class BenchCuttingCategory {
             this.output = EmiStack.of(recipe.getResultItem(null));
             this.cuts = Component.translatable("jei_category.paganbless.bench_cutting.cuts", recipe.cuts());
             inputs.add(input);
-            inputs.add(tool);
+            catalysts.add(tool);
             if (!output.isEmpty()) {
                 outputs.add(output);
             }
