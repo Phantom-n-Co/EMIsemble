@@ -1,6 +1,5 @@
 package dev.wp.emisemble.compat.thaumaturge.info;
 
-import com.leclowndu93150.thaumaturge.api.aspect.AspectComponents;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.registry.TTItems;
 import dev.emi.emi.api.EmiRegistry;
@@ -8,7 +7,6 @@ import dev.emi.emi.api.recipe.EmiInfoRecipe;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.wp.emisemble.Emisemble;
-import dev.wp.emisemble.compat.thaumaturge.AspectEmiStack;
 import dev.wp.emisemble.utils.EmiRecipes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
@@ -61,10 +59,7 @@ public final class InfoPages {
                 continue;
             }
             try {
-                if (EmiRecipes.add(registry, new EmiInfoRecipe(
-                        List.<EmiIngredient>of(new AspectEmiStack(aspect, 1)),
-                        List.of(AspectComponents.description(aspect)),
-                        aspectInfoId(key)))) {
+                if (EmiRecipes.add(registry, new AspectInfoPage(aspect, aspectInfoId(key)))) {
                     added++;
                 }
             } catch (Throwable t) {
