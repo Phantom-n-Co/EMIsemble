@@ -8,13 +8,13 @@ import blusunrize.immersiveengineering.common.register.IEMenuTypes;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.handler.EmiCraftContext;
-import dev.emi.emi.api.recipe.handler.StandardRecipeHandler;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.compat.immersiveengineering.blueprint.BlueprintCategory;
 import dev.wp.emisemble.compat.immersiveengineering.blueprint.BlueprintEmiRecipe;
 import dev.wp.emisemble.utils.ClickSlots;
 import dev.wp.emisemble.utils.ClientTicks;
+import dev.wp.emisemble.utils.MachineRecipeHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.world.entity.player.Player;
@@ -31,7 +31,7 @@ import java.util.List;
  * The Engineer's Workbench crafts blueprint recipes out of six material slots, and IE gives JEI no transfer for it. This
  * fills those slots and then takes the page's output slot, whose take is what spends the materials.
  */
-public final class WorkbenchHandler implements StandardRecipeHandler<ModWorkbenchContainer> {
+public final class WorkbenchHandler implements MachineRecipeHandler<ModWorkbenchContainer> {
     private static final int BLUEPRINT_SLOT = 0;
     // IE's ModWorkbenchContainer.OUTPUTS_PER_PAGE; the page buttons are button id 1 (back) and 2 (forward).
     private static final int OUTPUTS_PER_PAGE = 9;
@@ -110,9 +110,7 @@ public final class WorkbenchHandler implements StandardRecipeHandler<ModWorkbenc
         if (!context.getScreenHandler().getCarried().isEmpty()) {
             return false;
         }
-        EmiCraftContext<ModWorkbenchContainer> stage = new EmiCraftContext<>(context.getScreen(),
-                context.getInventory(), context.getType(), EmiCraftContext.Destination.NONE, amount(context));
-        if (!StandardRecipeHandler.super.craft(recipe, stage)) {
+        if (!fill(recipe, context, EmiCraftContext.Destination.NONE)) {
             return false;
         }
         return context.getDestination() == EmiCraftContext.Destination.NONE || take(recipe, context);
@@ -133,18 +131,6 @@ public final class WorkbenchHandler implements StandardRecipeHandler<ModWorkbenc
         }
         takeHere(context, output, context.getDestination());
         return true;
-    }
-
-    private static int amount(EmiCraftContext<ModWorkbenchContainer> context) {
-        int amount = context.getAmount();
-        if (amount != Integer.MAX_VALUE) {
-            return amount;
-        }
-        int laidOut = 0;
-        for (Slot slot : inputs(context.getScreenHandler())) {
-            laidOut = Math.max(laidOut, slot.getItem().getCount());
-        }
-        return amount - laidOut;
     }
 
     private static void awaitRebind(EmiRecipe recipe, EmiCraftContext<ModWorkbenchContainer> context, int waited) {

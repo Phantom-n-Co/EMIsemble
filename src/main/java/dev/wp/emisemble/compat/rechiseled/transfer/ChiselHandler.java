@@ -4,9 +4,9 @@ import com.supermartijn642.rechiseled.Rechiseled;
 import com.supermartijn642.rechiseled.screen.ChiselContainer;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipe;
-import dev.emi.emi.api.recipe.handler.StandardRecipeHandler;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.compat.rechiseled.RechiseledCompat;
+import dev.wp.emisemble.utils.MachineRecipeHandler;
 import dev.wp.emisemble.utils.TransferSlots;
 import net.minecraft.world.inventory.Slot;
 
@@ -16,7 +16,7 @@ import java.util.List;
  * The chisel has no result slot: slot 0 is the block stored on the chisel item itself and is consumed by the entry
  * the player picks from the variant list, so a fill only loads that socket.
  */
-public final class ChiselHandler implements StandardRecipeHandler<ChiselContainer> {
+public final class ChiselHandler implements MachineRecipeHandler<ChiselContainer> {
     private static final int INPUT = 0;
     private static final int INVENTORY_START = 1;
     private static final int INVENTORY_SLOTS = 36;

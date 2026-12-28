@@ -4,9 +4,9 @@ import com.github.L_Ender.cataclysm.init.ModMenu;
 import com.github.L_Ender.cataclysm.inventory.WeaponfusionMenu;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipe;
-import dev.emi.emi.api.recipe.handler.StandardRecipeHandler;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.compat.cataclysm.weapon_infusion.WeaponInfusionCategory;
+import dev.wp.emisemble.utils.MachineRecipeHandler;
 import dev.wp.emisemble.utils.TransferSlots;
 import net.minecraft.world.inventory.Slot;
 
@@ -22,7 +22,7 @@ public final class WeaponFusionHandler {
         Emisemble.LOGGER.info("cataclysm: 1 recipe transfer handler registered");
     }
 
-    private static final class Handler implements StandardRecipeHandler<WeaponfusionMenu> {
+    private static final class Handler implements MachineRecipeHandler<WeaponfusionMenu> {
         // JEI's slots 0-5 with the inventory from 9 take the anvil's result as an input and orphan six player slots.
         @Override
         public List<Slot> getInputSources(WeaponfusionMenu menu) {

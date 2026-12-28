@@ -7,7 +7,6 @@ import com.cyanogen.cognition.utils.ExperienceUtils;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiInfoRecipe;
 import dev.emi.emi.api.recipe.EmiRecipe;
-import dev.emi.emi.api.recipe.handler.StandardRecipeHandler;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
@@ -19,6 +18,7 @@ import dev.wp.emisemble.compat.cognition.metamorphosis.MetamorphosisCategory;
 import dev.wp.emisemble.compat.cognition.metamorphosis.MetamorphosisEmiRecipe;
 import dev.wp.emisemble.utils.AlphaTextures;
 import dev.wp.emisemble.utils.EmiRecipes;
+import dev.wp.emisemble.utils.MachineRecipeHandler;
 import dev.wp.emisemble.utils.TransferSlots;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -96,7 +96,7 @@ public final class CognitionCompat {
         }
     }
 
-    private static final class MetamorpherTransfer implements StandardRecipeHandler<MolecularMetamorpherMenu> {
+    private static final class MetamorpherTransfer implements MachineRecipeHandler<MolecularMetamorpherMenu> {
         private static final int PLAYER_START = 4;
         private static final int INPUT_SLOTS = 3;
 

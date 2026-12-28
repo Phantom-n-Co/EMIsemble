@@ -9,10 +9,10 @@ import auviotre.enigmatic.legacy.registries.EnigmaticRecipes;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
-import dev.emi.emi.api.recipe.handler.StandardRecipeHandler;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.utils.EmiRecipes;
+import dev.wp.emisemble.utils.MachineRecipeHandler;
 import dev.wp.emisemble.utils.TranslatedCategory;
 import dev.wp.emisemble.utils.TransferSlots;
 import net.minecraft.core.NonNullList;
@@ -68,7 +68,7 @@ public final class SpellstoneCompat {
     }
 
     /** JEI's {@code addRecipeTransferHandler(SpellstoneTableMenu, …, 0, 10, 11, 36)} in EMI's shape. */
-    private static final class Handler implements StandardRecipeHandler<SpellstoneTableMenu> {
+    private static final class Handler implements MachineRecipeHandler<SpellstoneTableMenu> {
         private static final int DEBRIS = 0;
         private static final int SPELLSTONE = 1;
         private static final int CORE = 2;

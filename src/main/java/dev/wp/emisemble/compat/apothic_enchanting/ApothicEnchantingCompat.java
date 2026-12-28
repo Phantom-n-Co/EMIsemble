@@ -6,7 +6,6 @@ import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.recipe.VanillaEmiRecipeCategories;
 import dev.emi.emi.api.recipe.handler.EmiCraftContext;
-import dev.emi.emi.api.recipe.handler.StandardRecipeHandler;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.shadowsoffire.apothic_enchanting.Ench;
@@ -17,6 +16,7 @@ import dev.shadowsoffire.apothic_enchanting.table.infusion.InfusionRecipe;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.utils.ClientTicks;
 import dev.wp.emisemble.utils.EmiRecipes;
+import dev.wp.emisemble.utils.MachineRecipeHandler;
 import dev.wp.emisemble.utils.TranslatedCategory;
 import dev.wp.emisemble.utils.TransferSlots;
 import net.minecraft.client.Minecraft;
@@ -191,7 +191,7 @@ public final class ApothicEnchantingCompat {
     }
 
     /** Slot 0 is the infusion input, 2..37 the player's inventory, as the host's JEI handler declares them. */
-    private static final class RavenHandler implements StandardRecipeHandler<RavenEnchantmentMenu> {
+    private static final class RavenHandler implements MachineRecipeHandler<RavenEnchantmentMenu> {
         @Override
         public List<Slot> getInputSources(RavenEnchantmentMenu menu) {
             // The infusion input first: EMI empties it into the inventory before it fills.
@@ -210,17 +210,7 @@ public final class ApothicEnchantingCompat {
 
         @Override
         public boolean craft(EmiRecipe recipe, EmiCraftContext<RavenEnchantmentMenu> context) {
-            // Craft All passes MAX and EMI adds the batches already laid out, which overflows negative and leaves the
-            // slot empty after the clear step.
-            int laidOut = 0;
-            for (Slot slot : getCraftingSlots(context.getScreenHandler())) {
-                laidOut = Math.max(laidOut, slot.getItem().getCount());
-            }
-            int amount = context.getAmount() == Integer.MAX_VALUE
-                    ? Integer.MAX_VALUE - laidOut : context.getAmount();
-            EmiCraftContext<RavenEnchantmentMenu> stage = new EmiCraftContext<>(context.getScreen(),
-                    context.getInventory(), context.getType(), EmiCraftContext.Destination.NONE, amount);
-            if (!StandardRecipeHandler.super.craft(recipe, stage)) {
+            if (!fill(recipe, context, EmiCraftContext.Destination.NONE)) {
                 return false;
             }
             if (!(recipe instanceof EnchantingEmiRecipe page)) {

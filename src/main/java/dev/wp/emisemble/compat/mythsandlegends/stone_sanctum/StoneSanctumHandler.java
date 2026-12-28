@@ -4,8 +4,8 @@ import com.ovinter.mythsandlegends.client.gui.menu.StoneSanctumMenu;
 import com.ovinter.mythsandlegends.registry.MLMenus;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipe;
-import dev.emi.emi.api.recipe.handler.StandardRecipeHandler;
 import dev.wp.emisemble.Emisemble;
+import dev.wp.emisemble.utils.MachineRecipeHandler;
 import dev.wp.emisemble.utils.TransferSlots;
 import net.minecraft.world.inventory.Slot;
 
@@ -15,7 +15,7 @@ import java.util.List;
  * The ritual table: six sockets in the page's own order — the "fuel" slot 0 only accepts the cursed core — and the
  * effigy in slot 6 is what a take produces.
  */
-public final class StoneSanctumHandler implements StandardRecipeHandler<StoneSanctumMenu> {
+public final class StoneSanctumHandler implements MachineRecipeHandler<StoneSanctumMenu> {
     private static final int INPUT_SLOTS = 6;
     private static final int RESULT = 6;
     private static final int INVENTORY_START = 7;

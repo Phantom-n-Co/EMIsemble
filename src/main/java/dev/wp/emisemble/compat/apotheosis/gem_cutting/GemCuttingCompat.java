@@ -5,7 +5,6 @@ import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiInfoRecipe;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
-import dev.emi.emi.api.recipe.handler.StandardRecipeHandler;
 import dev.emi.emi.api.stack.Comparison;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
@@ -19,6 +18,7 @@ import dev.shadowsoffire.apotheosis.socket.gem.cutting.PurityUpgradeRecipe;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.utils.EmiRecipes;
 import dev.wp.emisemble.utils.InfoText;
+import dev.wp.emisemble.utils.MachineRecipeHandler;
 import dev.wp.emisemble.utils.TranslatedCategory;
 import dev.wp.emisemble.utils.TransferSlots;
 import net.minecraft.network.chat.Component;
@@ -169,7 +169,7 @@ public final class GemCuttingCompat {
     }
 
     /** Slots 0..3 are base, top, left, right; the page's inputs are in that order because the fill is positional. */
-    private static final class Handler implements StandardRecipeHandler<GemCuttingMenu> {
+    private static final class Handler implements MachineRecipeHandler<GemCuttingMenu> {
         @Override
         public List<Slot> getInputSources(GemCuttingMenu menu) {
             // The four table slots come first: EMI empties them into the inventory before it fills.
