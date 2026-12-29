@@ -34,6 +34,9 @@ public final class HorsemanCompat {
 
     public static void register(EmiRegistry registry) {
         Item horn = Horseman.Items.COPPER_HORN.get();
+        if (!Config.Server.COPPER_HORN_ENABLED.get()) {
+            return;
+        }
         instruments(registry, horn);
         int pages = pages(registry);
         int info = info(registry, horn);

@@ -10,6 +10,7 @@ import dev.wp.emisemble.utils.AlphaTextures;
 import dev.wp.emisemble.utils.EmiRecipes;
 import dev.wp.emisemble.utils.RecipeSlots;
 import dev.wp.emisemble.utils.TranslatedCategory;
+import net.favouriteless.enchanted.common.ServerConfig;
 import net.favouriteless.enchanted.client.EnchantedClient;
 import net.favouriteless.enchanted.common.enchanted.circle_magic.CircleMagicShape;
 import net.favouriteless.enchanted.common.enchanted.circle_magic.RiteType;
@@ -54,7 +55,8 @@ public final class RiteCategory {
         Registry<RiteType> rites = level.registryAccess().registryOrThrow(EData.RITE_TYPES_REGISTRY);
         int added = 0;
         for (Map.Entry<ResourceKey<RiteType>, RiteType> entry : rites.entrySet()) {
-            if (entry.getValue().getOutputs() == null) {
+            if (entry.getValue().getOutputs() == null || ServerConfig.INSTANCE.disabledRites.get()
+                    .contains(entry.getKey().location().toString())) {
                 continue;
             }
             if (yieldsNothing(entry.getValue())) {
