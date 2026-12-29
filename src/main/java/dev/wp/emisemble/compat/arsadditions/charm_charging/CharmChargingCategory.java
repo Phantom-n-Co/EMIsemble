@@ -2,6 +2,7 @@ package dev.wp.emisemble.compat.arsadditions.charm_charging;
 
 import com.github.jarva.arsadditions.common.recipe.imbuement.CharmChargingRecipe;
 import com.github.jarva.arsadditions.setup.registry.AddonRecipeRegistry;
+import com.github.jarva.arsadditions.setup.registry.CharmRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
@@ -49,6 +50,7 @@ public final class CharmChargingCategory {
         private static final int TEXT_Y = 100;
         private static final int TEXT_COLOUR = 10;
 
+        private final EmiStack drained;
         private final EmiStack charm;
         private final Component cost;
 
@@ -56,17 +58,25 @@ public final class CharmChargingCategory {
             super(CATEGORY, holder.id(), WIDTH, HEIGHT);
             CharmChargingRecipe recipe = holder.value();
 
+            ItemStack empty = new ItemStack(recipe.input());
+            CharmRegistry.setCharges(empty, 0);
+            this.drained = EmiStack.of(empty);
             this.charm = EmiStack.of(new ItemStack(recipe.input()));
             this.cost = Component.translatable("ars_additions.source_per_charge", recipe.costPerCharge());
             if (!charm.isEmpty()) {
-                inputs.add(charm);
+                inputs.add(drained);
                 outputs.add(charm);
             }
         }
 
         @Override
+        public boolean supportsRecipeTree() {
+            return false;
+        }
+
+        @Override
         public void addWidgets(WidgetHolder widgets) {
-            RecipeSlots.addFramed(widgets, charm, INPUT_X, INPUT_Y);
+            RecipeSlots.addFramed(widgets, drained, INPUT_X, INPUT_Y);
             RecipeSlots.addFramed(widgets, charm, OUTPUT_X, OUTPUT_Y).recipeContext(this);
             widgets.addText(cost, 0, TEXT_Y, TEXT_COLOUR, false);
         }
