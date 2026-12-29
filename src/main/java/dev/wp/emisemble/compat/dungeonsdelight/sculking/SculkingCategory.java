@@ -99,7 +99,10 @@ public final class SculkingCategory {
         private static List<ItemStack> activatorStacks() {
             List<ItemStack> stacks = new ArrayList<>();
             for (Holder<Block> holder : BuiltInRegistries.BLOCK.getTagOrEmpty(DDTags.BlockT.SCULKING_ACTIVATORS)) {
-                stacks.add(new ItemStack(holder.value()));
+                ItemStack stack = new ItemStack(holder.value());
+                if (!stack.isEmpty()) {
+                    stacks.add(stack);
+                }
             }
             return stacks;
         }
