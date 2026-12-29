@@ -2,6 +2,8 @@ package dev.wp.emisemble.compat.enchanted.byproduct;
 
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
+import dev.emi.emi.api.recipe.EmiPlayerInventory;
+import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.render.EmiTexture;
 import dev.emi.emi.api.stack.EmiIngredient;
@@ -10,6 +12,7 @@ import dev.emi.emi.api.widget.WidgetHolder;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.utils.AlphaTextures;
 import dev.wp.emisemble.utils.EmiRecipes;
+import dev.wp.emisemble.utils.PartialFillRecipe;
 import dev.wp.emisemble.utils.RecipeSlots;
 import dev.wp.emisemble.utils.TranslatedCategory;
 import net.favouriteless.enchanted.common.init.EItems;
@@ -48,7 +51,7 @@ public final class ByproductCategory {
         return added;
     }
 
-    private static final class Page extends BasicEmiRecipe {
+    private static final class Page extends BasicEmiRecipe implements PartialFillRecipe {
         private static final ResourceLocation TEXTURE =
                 ResourceLocation.fromNamespaceAndPath(NAMESPACE, "textures/gui/menus/witch_oven.png");
         private static final int SHEET = 256;
@@ -73,11 +76,14 @@ public final class ByproductCategory {
         private static final int ARROW_Y = 6;
         // JEI animates both over 120 ticks; EMI's widgets take milliseconds.
         private static final int TIME_MS = 6000;
+        private static final float BASE_CHANCE = 0.3F;
 
         private final EmiIngredient input;
         private final List<EmiStack> smelted;
+        private final boolean alternatives;
         private final EmiStack output;
         private final EmiStack jar;
+        private final EmiRecipe filled;
 
         private Page(RecipeHolder<ByproductRecipe> holder) {
             super(CATEGORY, holder.id(), WIDTH, HEIGHT);
@@ -86,15 +92,21 @@ public final class ByproductCategory {
 
             this.input = EmiIngredient.of(recipe.getInput());
             this.smelted = smeltedFrom(recipe.getInput());
-            this.output = EmiStack.of(result);
-            this.jar = EmiStack.of(new ItemStack(EItems.CLAY_JAR.get(), result.getCount()));
+            this.output = EmiStack.of(result).setChance(BASE_CHANCE);
+            this.jar = EmiStack.of(new ItemStack(EItems.CLAY_JAR.get(), result.getCount())).setChance(BASE_CHANCE);
 
             inputs.add(input);
-            outputs.addAll(smelted);
+            for (EmiStack stack : smelted) {
+                if (!outputs.contains(stack)) {
+                    outputs.add(stack);
+                }
+            }
+            this.alternatives = outputs.size() > 1;
             if (!output.isEmpty()) {
                 outputs.add(output);
             }
-            catalysts.add(jar);
+            this.filled = PartialFillRecipe.filled(this, inputs);
+            inputs.add(jar);
         }
 
         // The host shows what the same item smelts into, so the page answers both lookups from one ingredient.
@@ -108,6 +120,16 @@ public final class ByproductCategory {
                         EmiStack.of(holder.value().getResultItem(level.registryAccess()))));
             }
             return smelted;
+        }
+
+        @Override
+        public EmiRecipe filled(EmiPlayerInventory inventory) {
+            return filled;
+        }
+
+        @Override
+        public boolean supportsRecipeTree() {
+            return !alternatives && super.supportsRecipeTree();
         }
 
         @Override

@@ -60,10 +60,10 @@ public final class DustTriggerEmiRecipe extends BasicEmiRecipe {
         this.result = DustTriggerCompat.result(this.recipe);
         this.targetNote = note(this.recipe);
 
-        inputs.add(DustTriggerCompat.salisMundus());
         if (!target.isEmpty()) {
-            catalysts.add(target);
+            inputs.add(target);
         }
+        inputs.add(DustTriggerCompat.salisMundus());
         if (!result.isEmpty()) {
             outputs.add(EmiStack.of(result));
         }

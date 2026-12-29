@@ -6,6 +6,7 @@ import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
+import dev.emi.emi.api.stack.ListEmiIngredient;
 import dev.emi.emi.api.widget.WidgetHolder;
 import dev.wp.emisemble.utils.FluidShapes;
 import dev.wp.emisemble.utils.FluidTanks;
@@ -41,11 +42,10 @@ public final class BottlingCyclePage extends BasicEmiRecipe {
         this.itemInputs = List.copyOf(itemInputs);
         this.tankCapacity = tankCapacity;
 
-        for (Variant variant : this.variants) {
-            inputs.add(variant.input());
-            outputs.add(variant.output());
-        }
         inputs.addAll(this.itemInputs);
+        inputs.add(variants.size() == 1 ? variants.getFirst().input() : new ListEmiIngredient(
+                variants.stream().map(Variant::input).toList(), variants.getFirst().input().getAmount()));
+        this.variants.forEach(variant -> outputs.add(variant.output()));
     }
 
 /** The family key of a generated potion bottling recipe, or {@code null} for a recipe that stands alone. */
@@ -89,6 +89,11 @@ public final class BottlingCyclePage extends BasicEmiRecipe {
     // The only draw either widget makes: same unique and same second means the fluid in is the container out.
     private Variant variant(Random random) {
         return this.variants.get(random.nextInt(this.variants.size()));
+    }
+
+    @Override
+    public boolean supportsRecipeTree() {
+        return false;
     }
 
     @Override

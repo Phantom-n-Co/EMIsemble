@@ -65,6 +65,16 @@ final class ChiselingEmiRecipe extends BasicEmiRecipe {
     }
 
     @Override
+    public boolean supportsRecipeTree() {
+        return false;
+    }
+
+    @Override
+    public boolean hideCraftable() {
+        return true;
+    }
+
+    @Override
     public void addWidgets(WidgetHolder widgets) {
         // The host's own card behind the grid: a 162x72 dark-outlined panel, drawn under the slot chrome it fills.
         AlphaTextures.add(widgets, PANEL, PANEL_WIDTH, PANEL_HEIGHT, GRID_X - 1, GRID_Y - 1, PANEL_WIDTH, PANEL_HEIGHT,

@@ -5,8 +5,8 @@ import alexthw.eidolon_repraised.registries.Registry;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.VanillaEmiRecipeCategories;
-import dev.emi.emi.api.recipe.handler.StandardRecipeHandler;
 import dev.wp.emisemble.Emisemble;
+import dev.wp.emisemble.utils.MachineRecipeHandler;
 import dev.wp.emisemble.utils.TransferSlots;
 import net.minecraft.world.inventory.Slot;
 
@@ -27,7 +27,7 @@ public final class WorktableTransfer {
         Emisemble.LOGGER.info("eidolon_repraised: 2 worktable transfer handlers registered");
     }
 
-    private static final class WorktableHandler implements StandardRecipeHandler<WorktableContainer> {
+    private static final class WorktableHandler implements MachineRecipeHandler<WorktableContainer> {
         @Override
         public List<Slot> getInputSources(WorktableContainer menu) {
             return TransferSlots.sources(menu.slots.subList(CORE_FIRST, SOCKETS_END),
@@ -50,7 +50,7 @@ public final class WorktableTransfer {
         }
     }
 
-    private static final class CraftingHandler implements StandardRecipeHandler<WorktableContainer> {
+    private static final class CraftingHandler implements MachineRecipeHandler<WorktableContainer> {
         @Override
         public List<Slot> getInputSources(WorktableContainer menu) {
             return TransferSlots.sources(menu.slots.subList(CORE_FIRST, CORE_END),

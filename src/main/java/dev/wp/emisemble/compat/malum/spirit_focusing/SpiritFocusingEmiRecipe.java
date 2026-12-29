@@ -42,7 +42,7 @@ final class SpiritFocusingEmiRecipe extends BasicEmiRecipe implements OwnFrameRe
             spirits.add(slot);
             inputs.add(slot);
         }
-        inputs.add(input);
+        catalysts.add(input);
         outputs.add(output);
     }
 

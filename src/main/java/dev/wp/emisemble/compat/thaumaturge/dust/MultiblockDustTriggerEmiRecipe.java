@@ -83,8 +83,8 @@ public final class MultiblockDustTriggerEmiRecipe extends BasicEmiRecipe {
         this.parts = inputs(blueprint);
         this.blocks = blueprint == null ? Map.of() : Preview.blocks(blueprint);
 
-        inputs.add(DustTriggerCompat.salisMundus());
         inputs.addAll(parts);
+        inputs.add(DustTriggerCompat.salisMundus());
         if (!result.isEmpty()) {
             outputs.add(EmiStack.of(result));
         }

@@ -40,6 +40,16 @@ final class WorkbenchEmiRecipe extends BasicEmiRecipe {
     }
 
     @Override
+    public boolean supportsRecipeTree() {
+        return false;
+    }
+
+    @Override
+    public boolean hideCraftable() {
+        return true;
+    }
+
+    @Override
     public void addWidgets(WidgetHolder widgets) {
         // The host draws no page art, only slot chrome, so the grid keeps EMI's own frames.
         RecipeSlots.addFramed(widgets, this.input, INPUT_X, INPUT_Y);

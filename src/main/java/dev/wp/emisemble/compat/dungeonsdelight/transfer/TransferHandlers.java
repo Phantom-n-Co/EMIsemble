@@ -2,9 +2,9 @@ package dev.wp.emisemble.compat.dungeonsdelight.transfer;
 
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipe;
-import dev.emi.emi.api.recipe.handler.StandardRecipeHandler;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.compat.dungeonsdelight.monster_cooking.MonsterCookingCategory;
+import dev.wp.emisemble.utils.MachineRecipeHandler;
 import dev.wp.emisemble.utils.TransferSlots;
 import net.minecraft.world.inventory.Slot;
 import net.yirmiri.dungeonsdelight.common.block.monster_pot.MonsterPotMenu;
@@ -22,7 +22,7 @@ public final class TransferHandlers {
         Emisemble.LOGGER.info("dungeonsdelight: 1 recipe transfer handler registered");
     }
 
-    private static final class MonsterPotHandler implements StandardRecipeHandler<MonsterPotMenu> {
+    private static final class MonsterPotHandler implements MachineRecipeHandler<MonsterPotMenu> {
         // JEI moves into slots 0-5, the six inputs, and sources from 9-44, the player's inventory and hotbar.
         @Override
         public List<Slot> getInputSources(MonsterPotMenu menu) {

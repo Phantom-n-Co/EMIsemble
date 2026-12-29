@@ -45,7 +45,7 @@ public final class SimChamberEmiRecipe extends BasicEmiRecipe {
         this.baseDrop = EmiStack.of(model.baseDrop().copy());
         this.prediction = EmiStack.of(model.getPredictionDrop().copy());
 
-        inputs.add(EmiIngredient.of(List.of(EmiStack.of(modelStack(model)))));
+        catalysts.add(EmiStack.of(modelStack(model)));
         if (!input.isEmpty()) {
             inputs.add(input);
         }

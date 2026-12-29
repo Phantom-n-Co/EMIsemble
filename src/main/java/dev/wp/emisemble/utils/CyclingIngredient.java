@@ -1,5 +1,6 @@
 package dev.wp.emisemble.utils;
 
+import dev.emi.emi.api.recipe.EmiPlayerInventory;
 import dev.emi.emi.api.render.EmiRender;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
@@ -50,6 +51,21 @@ public final class CyclingIngredient implements EmiIngredient {
             return EmiStack.EMPTY;
         }
         return options.size() == 1 ? options.getFirst() : new CyclingIngredient(options);
+    }
+
+    public static EmiIngredient payable(EmiIngredient ingredient, EmiPlayerInventory inventory) {
+        if (!(ingredient instanceof CyclingIngredient cycling)) {
+            return ingredient;
+        }
+        for (EmiIngredient option : cycling.options) {
+            for (EmiStack stack : option.getEmiStacks()) {
+                EmiStack held = inventory.inventory.get(stack);
+                if (held != null && held.getAmount() >= option.getAmount()) {
+                    return option;
+                }
+            }
+        }
+        return ingredient;
     }
 
     private static boolean contains(List<EmiIngredient> options, EmiStack stack) {

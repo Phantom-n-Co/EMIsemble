@@ -39,11 +39,11 @@ public final class DawnstoneAnvilPage extends BasicEmiRecipe {
         this.tops = row(variants, IDawnstoneAnvilRecipe::getDisplayInputTop);
         this.bottoms = row(variants, IDawnstoneAnvilRecipe::getDisplayInputBottom);
         this.results = row(variants, IDawnstoneAnvilRecipe::getDisplayOutput);
-        if (!tops.isEmpty()) {
-            this.inputs.add(EmbersCompat.items(tops));
-        }
         if (!bottoms.isEmpty()) {
             this.inputs.add(EmbersCompat.items(bottoms));
+        }
+        if (!tops.isEmpty()) {
+            this.inputs.add(EmbersCompat.items(tops));
         }
         for (ItemStack stack : results) {
             this.outputs.add(EmiStack.of(stack));
@@ -51,9 +51,14 @@ public final class DawnstoneAnvilPage extends BasicEmiRecipe {
     }
 
     @Override
+    public boolean supportsRecipeTree() {
+        return results.size() <= 1 && super.supportsRecipeTree();
+    }
+
+    @Override
     public void addWidgets(WidgetHolder widgets) {
         AlphaTextures.add(widgets, TEXTURE, SHEET, 0, 0, WIDTH, HEIGHT, 0, 0);
-        slot(widgets, tops, TOP_X, TOP_Y).recipeContext(this);
+        slot(widgets, tops, TOP_X, TOP_Y);
         slot(widgets, bottoms, BOTTOM_X, BOTTOM_Y);
         slot(widgets, results, OUTPUT_X, OUTPUT_Y).recipeContext(this);
     }

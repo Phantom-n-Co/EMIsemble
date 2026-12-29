@@ -3,10 +3,10 @@ package dev.wp.emisemble.compat.hexerei.woodcutter;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.handler.EmiCraftContext;
-import dev.emi.emi.api.recipe.handler.StandardRecipeHandler;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.utils.ClientTicks;
+import dev.wp.emisemble.utils.MachineRecipeHandler;
 import dev.wp.emisemble.utils.TransferSlots;
 import net.joefoxe.hexerei.container.ModContainers;
 import net.joefoxe.hexerei.container.WoodcutterContainer;
@@ -24,7 +24,7 @@ import java.util.List;
  * The woodcutter is a stonecutter: the log socket takes the page's input, and the menu's button index is what fills the
  * result slot, whose take spends the log.
  */
-public final class WoodcutterHandler implements StandardRecipeHandler<WoodcutterContainer> {
+public final class WoodcutterHandler implements MachineRecipeHandler<WoodcutterContainer> {
     private static final int INPUT = 0;
     private static final int RESULT = 1;
     private static final int INVENTORY_START = 2;
@@ -66,7 +66,7 @@ public final class WoodcutterHandler implements StandardRecipeHandler<Woodcutter
 
     @Override
     public boolean craft(EmiRecipe recipe, EmiCraftContext<WoodcutterContainer> context) {
-        if (!StandardRecipeHandler.super.craft(recipe, context)) {
+        if (!fill(recipe, context, EmiCraftContext.Destination.NONE)) {
             return false;
         }
         // The button index selects a recipe, and the client only sees the placed log after the server's sync, so the

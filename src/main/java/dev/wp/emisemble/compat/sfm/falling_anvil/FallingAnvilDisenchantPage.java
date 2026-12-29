@@ -48,6 +48,11 @@ final class FallingAnvilDisenchantPage extends BasicEmiRecipe {
     }
 
     @Override
+    public boolean supportsRecipeTree() {
+        return false;
+    }
+
+    @Override
     public void addWidgets(WidgetHolder widgets) {
         RecipeSlots.addFramed(widgets, FallingAnvilCategory.ANVILS, 8, 0);
         RecipeSlots.addFramed(widgets, disenchanting, 8, 36);

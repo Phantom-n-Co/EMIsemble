@@ -9,10 +9,10 @@ import auviotre.enigmatic.legacy.registries.EnigmaticRecipes;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
-import dev.emi.emi.api.recipe.handler.StandardRecipeHandler;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.utils.EmiRecipes;
+import dev.wp.emisemble.utils.MachineRecipeHandler;
 import dev.wp.emisemble.utils.TranslatedCategory;
 import dev.wp.emisemble.utils.TransferSlots;
 import net.minecraft.core.NonNullList;
@@ -68,7 +68,7 @@ public final class SpellstoneCompat {
     }
 
     /** JEI's {@code addRecipeTransferHandler(SpellstoneTableMenu, …, 0, 10, 11, 36)} in EMI's shape. */
-    private static final class Handler implements StandardRecipeHandler<SpellstoneTableMenu> {
+    private static final class Handler implements MachineRecipeHandler<SpellstoneTableMenu> {
         private static final int DEBRIS = 0;
         private static final int SPELLSTONE = 1;
         private static final int CORE = 2;
@@ -96,16 +96,21 @@ public final class SpellstoneCompat {
             if (!(recipe instanceof SpellstoneEmiRecipe page)) {
                 return getCraftingSlots(menu);
             }
-            // EMI puts input i in craftingSlots[i] and the page orders its inputs as ring, debris, then core or
-            // spellstones, which is neither the menu's order nor even the same length on every page.
+            // EMI puts input i in craftingSlots[i] and the page orders its inputs as core or spellstones, ring, then
+            // debris, which is neither the menu's order nor even the same length on every page.
             List<Slot> slots = new ArrayList<>(page.ringCount() + 2);
+            slots.add(menu.slots.get(page.fragmentation() ? SPELLSTONE : CORE));
             for (int i = 0; i < page.ringCount(); i++) {
                 slots.add(menu.slots.get(RING_START + i));
             }
             if (page.hasDebris()) {
                 slots.add(menu.slots.get(DEBRIS));
             }
-            slots.add(menu.slots.get(page.fragmentation() ? SPELLSTONE : CORE));
+            for (Slot slot : getCraftingSlots(menu)) {
+                if (!slots.contains(slot)) {
+                    slots.add(slot);
+                }
+            }
             return slots;
         }
 

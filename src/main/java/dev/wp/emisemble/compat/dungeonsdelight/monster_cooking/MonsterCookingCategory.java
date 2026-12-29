@@ -2,6 +2,8 @@ package dev.wp.emisemble.compat.dungeonsdelight.monster_cooking;
 
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
+import dev.emi.emi.api.recipe.EmiPlayerInventory;
+import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
@@ -9,6 +11,7 @@ import dev.emi.emi.api.widget.WidgetHolder;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.utils.AlphaTextures;
 import dev.wp.emisemble.utils.EmiRecipes;
+import dev.wp.emisemble.utils.PartialFillRecipe;
 import dev.wp.emisemble.utils.RecipeSlots;
 import dev.wp.emisemble.utils.TranslatedCategory;
 import net.minecraft.client.Minecraft;
@@ -45,7 +48,7 @@ public final class MonsterCookingCategory {
         return added;
     }
 
-    private static final class Page extends BasicEmiRecipe {
+    private static final class Page extends BasicEmiRecipe implements PartialFillRecipe {
         private static final ResourceLocation TEXTURE =
                 ResourceLocation.fromNamespaceAndPath(NAMESPACE, "textures/gui/monster_pot_jei.png");
         private static final int SHEET = 256;
@@ -106,6 +109,7 @@ public final class MonsterCookingCategory {
         private final List<EmiIngredient> ingredients;
         private final EmiStack output;
         private final EmiStack container;
+        private final EmiRecipe filled;
         private final List<Component> tooltip;
         private final boolean hasExperience;
 
@@ -127,9 +131,10 @@ public final class MonsterCookingCategory {
             if (!output.isEmpty()) {
                 outputs.add(output);
             }
-            this.container = EmiStack.of(recipe.getOutputContainer());
+            this.filled = PartialFillRecipe.filled(this, inputs);
+            this.container = EmiStack.of(recipe.getOutputContainer().copyWithCount(result.getCount()));
             if (!container.isEmpty()) {
-                catalysts.add(container);
+                inputs.add(container);
             }
 
             this.hasExperience = recipe.getExperience() > 0.0F;
@@ -140,6 +145,11 @@ public final class MonsterCookingCategory {
             if (hasExperience) {
                 tooltip.add(Component.translatable("emi.cooking.experience", recipe.getExperience()));
             }
+        }
+
+        @Override
+        public EmiRecipe filled(EmiPlayerInventory inventory) {
+            return filled;
         }
 
         @Override

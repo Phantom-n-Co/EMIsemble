@@ -22,6 +22,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
@@ -112,13 +113,19 @@ public final class RiteCategory {
         private Page(ResourceLocation riteKey, RiteType rite) {
             super(CATEGORY, EmiRecipes.synthetic(riteKey), WIDTH, HEIGHT);
             this.riteKey = riteKey;
-            this.ingredients = rite.getItems().stream().map(EmiStack::of).toList();
+            this.ingredients = rite.getItems().stream().map(Page::ingredient).toList();
             this.results = rite.getOutputs().stream().map(EmiStack::of).toList();
             this.circles = circlesOf(rite);
             this.power = rite.getPower();
 
             inputs.addAll(ingredients);
             outputs.addAll(results);
+        }
+
+        private static EmiStack ingredient(ItemStack item) {
+            EmiStack stack = EmiStack.of(item);
+            return item.is(EItems.ATTUNED_STONE_CHARGED.get())
+                    ? stack.setRemainder(EmiStack.of(EItems.ATTUNED_STONE.get(), item.getCount())) : stack;
         }
 
         // The host keeps the circles on the category and clears them per recipe; a bake cannot, so each page owns its own.

@@ -41,10 +41,10 @@ public final class BottlingEmiRecipe extends BasicEmiRecipe {
         this.itemOutputs = itemOutputs(recipe);
         this.tankCapacity = tankCapacity(recipe);
 
+        inputs.addAll(itemInputs);
         if (!fluidInput.isEmpty()) {
             inputs.add(fluidInput);
         }
-        inputs.addAll(itemInputs);
         outputs.addAll(itemOutputs);
     }
 

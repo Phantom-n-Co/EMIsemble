@@ -8,6 +8,7 @@ import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
 import dev.wp.emisemble.utils.RecipeSlots;
+import dev.wp.emisemble.utils.Remainders;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.Arrays;
@@ -36,7 +37,8 @@ public final class BlueprintEmiRecipe extends BasicEmiRecipe {
         this.output = EmiStack.of(recipe.output.get());
 
         for (IngredientWithSize ingredient : recipe.inputs) {
-            inputs.add(EmiIngredient.of(Arrays.stream(ingredient.getMatchingStacks()).map(EmiStack::of).toList()));
+            inputs.add(Remainders.kept(EmiIngredient.of(
+                    Arrays.stream(ingredient.getMatchingStacks()).map(EmiStack::of).toList()), Remainders::isWornTool));
         }
         catalysts.add(this.blueprint);
         if (!this.output.isEmpty()) {

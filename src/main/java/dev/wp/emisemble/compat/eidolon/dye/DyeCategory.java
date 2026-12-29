@@ -117,11 +117,6 @@ public final class DyeCategory {
         }
 
         @Override
-        public List<EmiStack> getOutputs() {
-            return variants;
-        }
-
-        @Override
         public void addWidgets(WidgetHolder widgets) {
             widgets.addTexture(EmiTexture.EMPTY_ARROW, 60, 18);
             widgets.addTexture(EmiTexture.SHAPELESS, 97, 0);

@@ -1,12 +1,15 @@
 package dev.wp.emisemble.compat.apotheosis.vanilla;
 
 import dev.emi.emi.api.recipe.EmiCraftingRecipe;
+import dev.emi.emi.api.recipe.EmiPlayerInventory;
+import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.render.EmiTexture;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
 import dev.shadowsoffire.apotheosis.Apoth;
 import dev.shadowsoffire.apotheosis.recipe.PotionCharmRecipe;
+import dev.wp.emisemble.utils.PartialFillRecipe;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
@@ -19,10 +22,11 @@ import net.minecraft.world.item.crafting.Ingredient;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import org.jetbrains.annotations.Nullable;
 
 // Extends the crafting page rather than the recipe interface: the filler and the 2x2 inventory check test for it.
 /** The pattern with its potions and results cycling on one seed, so the charm shown is the one the potion makes. */
-final class PotionCharmPage extends EmiCraftingRecipe {
+final class PotionCharmPage extends EmiCraftingRecipe implements PartialFillRecipe {
     private static final int OUTPUT_X = 92;
     private static final int OUTPUT_Y = 14;
 
@@ -95,6 +99,33 @@ final class PotionCharmPage extends EmiCraftingRecipe {
     @Override
     public List<EmiStack> getOutputs() {
         return this.outputs;
+    }
+
+    @Override
+    public boolean supportsRecipeTree() {
+        return false;
+    }
+
+    @Override
+    @Nullable
+    public EmiRecipe filled(EmiPlayerInventory inventory) {
+        for (Holder.Reference<Potion> potion : this.potions) {
+            EmiRecipe page = PartialFillRecipe.filled(this, cells(potion));
+            if (inventory.canCraft(page)) {
+                return page;
+            }
+        }
+        return null;
+    }
+
+    private List<EmiIngredient> cells(Holder.Reference<Potion> potion) {
+        List<EmiIngredient> cells = new ArrayList<>(this.input);
+        for (int i = 0; i < this.potionItems.length; i++) {
+            if (this.potionItems[i] != null) {
+                cells.set(i, EmiStack.of(PotionContents.createItemStack(this.potionItems[i], potion)));
+            }
+        }
+        return cells;
     }
 
     @Override

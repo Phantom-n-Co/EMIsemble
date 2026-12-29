@@ -13,6 +13,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.Potion;
@@ -69,6 +70,8 @@ final class PotionCharms {
 
         // Matched by id and excluding our own type: the predicate runs at bake time, after the pass that adds these.
         registry.removeRecipes(r -> originals.contains(r.getId()) && !(r instanceof PotionCharmPage));
+
+        registry.addRecipeHandler(MenuType.CRAFTING, new PotionCharmHandler());
 
         int added = 0;
         for (PotionCharmPage page : pages) {
