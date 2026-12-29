@@ -41,21 +41,22 @@ public final class SpiritRepairCompat {
 
         int added = 0;
         int skipped = 0;
+        RepairedImpetus impetus = new RepairedImpetus();
         for (RecipeHolder<SpiritRepairRecipe> holder : registry.getRecipeManager().getAllRecipesFor(TYPE)) {
             try {
-                // The host hides an itemless recipe from JEI, where both of its item slots would be empty.
-                if (holder.value().validItems.isEmpty()) {
+                SpiritRepairEmiRecipe page = SpiritRepairEmiRecipe.of(holder, impetus);
+                if (page == null) {
                     skipped++;
                     continue;
                 }
-                if (EmiRecipes.add(registry, new SpiritRepairEmiRecipe(holder))) {
+                if (EmiRecipes.add(registry, page)) {
                     added++;
                 }
             } catch (Throwable t) {
                 Emisemble.LOGGER.warn("Skipping malum spirit repair recipe {}", holder.id(), t);
             }
         }
-        Emisemble.LOGGER.info("malum: {} spirit repair recipes registered, {} without a valid item skipped",
+        Emisemble.LOGGER.info("malum: {} spirit repair recipes registered, {} that repair nothing skipped",
                 added, skipped);
         return added;
     }
