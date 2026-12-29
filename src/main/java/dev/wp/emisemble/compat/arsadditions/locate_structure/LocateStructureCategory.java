@@ -87,10 +87,10 @@ public final class LocateStructureCategory {
             for (Ingredient ingredient : recipe.getIngredients()) {
                 ring.add(EmiIngredient.of(ingredient));
             }
-            inputs.addAll(ring);
             if (!tablet.isEmpty()) {
                 inputs.add(tablet);
             }
+            inputs.addAll(ring);
 
             ItemStack stack = new ItemStack(AddonItemRegistry.WAYFINDER.get());
             stack.set(AddonDataComponentRegistry.WAYFINDER_DATA.get(), new WayfinderData(name));

@@ -39,11 +39,11 @@ public final class DawnstoneAnvilPage extends BasicEmiRecipe {
         this.tops = row(variants, IDawnstoneAnvilRecipe::getDisplayInputTop);
         this.bottoms = row(variants, IDawnstoneAnvilRecipe::getDisplayInputBottom);
         this.results = row(variants, IDawnstoneAnvilRecipe::getDisplayOutput);
-        if (!tops.isEmpty()) {
-            this.inputs.add(EmbersCompat.items(tops));
-        }
         if (!bottoms.isEmpty()) {
             this.inputs.add(EmbersCompat.items(bottoms));
+        }
+        if (!tops.isEmpty()) {
+            this.inputs.add(EmbersCompat.items(tops));
         }
         for (ItemStack stack : results) {
             this.outputs.add(EmiStack.of(stack));

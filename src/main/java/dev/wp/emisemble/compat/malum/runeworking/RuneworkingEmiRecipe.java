@@ -37,8 +37,8 @@ final class RuneworkingEmiRecipe extends BasicEmiRecipe implements OwnFrameRecip
         this.input = sized(recipe.input);
         this.output = EmiStack.of(recipe.output);
 
-        inputs.add(secondary);
         inputs.add(input);
+        inputs.add(secondary);
         outputs.add(output);
     }
 

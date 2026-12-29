@@ -81,15 +81,10 @@ public final class SpellstoneEmiRecipe extends BasicEmiRecipe implements Partial
         ItemStack result = level == null ? ItemStack.EMPTY : recipe.getResultItem(level.registryAccess());
         this.output = EmiStack.of(result);
 
+        inputs.add(fragmentation ? spellstones : core);
         inputs.addAll(ring);
         if (!debris.isEmpty()) {
             inputs.add(debris);
-        }
-        if (!core.isEmpty()) {
-            inputs.add(core);
-        }
-        if (!spellstones.isEmpty()) {
-            inputs.add(spellstones);
         }
         if (!output.isEmpty()) {
             outputs.add(output);
@@ -123,7 +118,7 @@ public final class SpellstoneEmiRecipe extends BasicEmiRecipe implements Partial
         SpellstoneEmiRecipe page = new SpellstoneEmiRecipe(category, id, recipe);
         for (int i = 0; i < picks.size(); i++) {
             page.ring.set(i, picks.get(i));
-            page.inputs.set(i, picks.get(i));
+            page.inputs.set(i + 1, picks.get(i));
         }
         return page;
     }

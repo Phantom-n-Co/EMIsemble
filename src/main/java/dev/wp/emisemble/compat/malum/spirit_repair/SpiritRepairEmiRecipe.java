@@ -45,9 +45,9 @@ final class SpiritRepairEmiRecipe extends BasicEmiRecipe implements OwnFrameReci
         this.repairedStacks = stacks(recipe.getRepairedItems());
         this.repaired = collapsed(repairedStacks, 1);
 
+        inputs.add(damaged);
         inputs.addAll(spirits);
         inputs.add(material);
-        inputs.add(damaged);
         outputs.addAll(repairedStacks);
     }
 

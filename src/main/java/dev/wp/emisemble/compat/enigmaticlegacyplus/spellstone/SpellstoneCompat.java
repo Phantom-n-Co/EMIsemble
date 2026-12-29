@@ -96,16 +96,16 @@ public final class SpellstoneCompat {
             if (!(recipe instanceof SpellstoneEmiRecipe page)) {
                 return getCraftingSlots(menu);
             }
-            // EMI puts input i in craftingSlots[i] and the page orders its inputs as ring, debris, then core or
-            // spellstones, which is neither the menu's order nor even the same length on every page.
+            // EMI puts input i in craftingSlots[i] and the page orders its inputs as core or spellstones, ring, then
+            // debris, which is neither the menu's order nor even the same length on every page.
             List<Slot> slots = new ArrayList<>(page.ringCount() + 2);
+            slots.add(menu.slots.get(page.fragmentation() ? SPELLSTONE : CORE));
             for (int i = 0; i < page.ringCount(); i++) {
                 slots.add(menu.slots.get(RING_START + i));
             }
             if (page.hasDebris()) {
                 slots.add(menu.slots.get(DEBRIS));
             }
-            slots.add(menu.slots.get(page.fragmentation() ? SPELLSTONE : CORE));
             for (Slot slot : getCraftingSlots(menu)) {
                 if (!slots.contains(slot)) {
                     slots.add(slot);

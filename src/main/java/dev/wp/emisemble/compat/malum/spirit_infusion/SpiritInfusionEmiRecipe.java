@@ -44,6 +44,7 @@ final class SpiritInfusionEmiRecipe extends BasicEmiRecipe implements OwnFrameRe
         this.input = EmiIngredient.of(recipe.input.ingredient(), recipe.input.count());
         this.output = EmiStack.of(recipe.result);
 
+        inputs.add(input);
         this.spirits = new ArrayList<>(recipe.spirits.size());
         for (SpiritIngredient spirit : recipe.spirits) {
             // A spirit is an item plus a count, so the shard stack is the slot: no stack type can say more than this.
@@ -57,7 +58,6 @@ final class SpiritInfusionEmiRecipe extends BasicEmiRecipe implements OwnFrameRe
             extras.add(slot);
             inputs.add(slot);
         }
-        inputs.add(input);
         if (!output.isEmpty()) {
             outputs.add(output);
         }

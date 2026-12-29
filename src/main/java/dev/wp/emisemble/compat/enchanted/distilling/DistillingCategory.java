@@ -89,10 +89,10 @@ public final class DistillingCategory {
                 results.add(EmiStack.of(output));
             }
 
+            inputs.addAll(reagents);
             if (!jar.isEmpty()) {
                 inputs.add(jar);
             }
-            inputs.addAll(reagents);
             outputs.addAll(results);
         }
 

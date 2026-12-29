@@ -2,18 +2,21 @@ package dev.wp.emisemble.compat.enchanted.transfer;
 
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipe;
+import dev.emi.emi.api.stack.EmiIngredient;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.compat.enchanted.byproduct.ByproductCategory;
 import dev.wp.emisemble.compat.enchanted.distilling.DistillingCategory;
 import dev.wp.emisemble.compat.enchanted.spinning.SpinningCategory;
 import dev.wp.emisemble.utils.MachineRecipeHandler;
 import dev.wp.emisemble.utils.TransferSlots;
+import net.favouriteless.enchanted.common.init.EItems;
 import net.favouriteless.enchanted.common.init.EMenuTypes;
 import net.favouriteless.enchanted.common.menus.DistilleryMenu;
 import net.favouriteless.enchanted.common.menus.SpinningWheelMenu;
 import net.favouriteless.enchanted.common.menus.WitchOvenMenu;
 import net.minecraft.world.inventory.Slot;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Shift-click from the viewer into the three machines that carry a transfer handler in JEI. */
@@ -73,6 +76,18 @@ public final class TransferHandlers {
         @Override
         public List<Slot> getCraftingSlots(DistilleryMenu menu) {
             return menu.slots.subList(0, 3);
+        }
+
+        @Override
+        public List<Slot> getCraftingSlots(EmiRecipe recipe, DistilleryMenu menu) {
+            if (recipe == null || !supportsRecipe(recipe)) {
+                return getCraftingSlots(menu);
+            }
+            List<EmiIngredient> inputs = recipe.getInputs();
+            boolean jarred = inputs.getLast().getEmiStacks().getFirst().getItemStack().is(EItems.CLAY_JAR.get());
+            List<Slot> slots = new ArrayList<>(menu.slots.subList(1, 3));
+            slots.add(jarred ? Math.min(inputs.size() - 1, slots.size()) : slots.size(), menu.slots.getFirst());
+            return slots;
         }
 
         @Override
