@@ -1,7 +1,9 @@
 package dev.wp.emisemble.compat.thaumaturge.crucible;
 
 import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
+import com.leclowndu93150.thaumaturge.content.item.PhialItem;
 import com.leclowndu93150.thaumaturge.content.recipe.crucible.CrucibleRecipe;
+import com.leclowndu93150.thaumaturge.content.taint.item.EssentiaCrystalFactory;
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
@@ -48,6 +50,8 @@ public final class CrucibleEmiRecipe extends BasicEmiRecipe {
         inputs.add(catalyst);
         for (AspectInstance aspect : aspects) {
             inputs.add(new AspectEmiStack(aspect.aspect(), aspect.amount()));
+            catalysts.add(EmiStack.of(PhialItem.makeFilled(aspect.aspect())));
+            catalysts.add(EmiStack.of(EssentiaCrystalFactory.of(aspect.aspect())));
         }
         outputs.add(EmiStack.of(output));
     }

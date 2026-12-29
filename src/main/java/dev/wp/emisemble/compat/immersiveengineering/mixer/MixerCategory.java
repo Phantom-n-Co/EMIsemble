@@ -1,6 +1,7 @@
 package dev.wp.emisemble.compat.immersiveengineering.mixer;
 
 import blusunrize.immersiveengineering.api.IEApi;
+import blusunrize.immersiveengineering.api.IETags;
 import blusunrize.immersiveengineering.api.crafting.IERecipeTypes;
 import blusunrize.immersiveengineering.api.crafting.MixerRecipe;
 import blusunrize.immersiveengineering.common.register.IEMultiblockLogic;
@@ -66,7 +67,7 @@ public final class MixerCategory {
             try {
                 String shape = MixerPotionPage.shape(holder.value());
                 if (shape == null) {
-                    if (EmiRecipes.add(registry, new MixerEmiRecipe(CATEGORY, IeIds.of(holder), holder.value()))) {
+                    if (EmiRecipes.add(registry, new MixerEmiRecipe(category(holder.value()), IeIds.of(holder), holder.value()))) {
                         added++;
                     }
                 } else {
@@ -84,7 +85,7 @@ public final class MixerCategory {
                 // A family of one has nothing to cycle, and keeping its own id keeps that page where it always was.
                 if (family.size() == 1) {
                     RecipeHolder<MixerRecipe> only = family.getFirst();
-                    if (EmiRecipes.add(registry, new MixerEmiRecipe(CATEGORY, IeIds.of(only), only.value()))) {
+                    if (EmiRecipes.add(registry, new MixerEmiRecipe(category(only.value()), IeIds.of(only), only.value()))) {
                         added++;
                     }
                     continue;
@@ -102,6 +103,11 @@ public final class MixerCategory {
         Emisemble.LOGGER.info("immersiveengineering: {} mixer recipes ({} potion families cycle {} generated mixes)",
                 added, collapsed, folded);
         return added;
+    }
+
+    /** The host's own split: whatever pours out a potion fluid is a potion mix. */
+    private static EmiRecipeCategory category(MixerRecipe recipe) {
+        return recipe.getFluidOutputs().stream().anyMatch(fluid -> fluid.is(IETags.fluidPotion)) ? POTIONS : CATEGORY;
     }
 
     private static List<MixerRecipe> values(List<RecipeHolder<MixerRecipe>> family) {

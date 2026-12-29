@@ -13,15 +13,20 @@ import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.stack.ListEmiIngredient;
 import dev.wp.emisemble.Emisemble;
+import dev.wp.emisemble.utils.AnvilPage;
+import dev.wp.emisemble.utils.EmiRecipes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 import java.util.ArrayList;
@@ -36,12 +41,17 @@ public final class EnigmaticCraftingCompat {
     private static final ResourceLocation ANNIHILATING_ID =
             ResourceLocation.fromNamespaceAndPath("enigmaticlegacyplus", "annihilating_sword");
 
+    private static final int TOTEM_CHARGES = 8;
+
     private EnigmaticCraftingCompat() {}
 
     public static void register(EmiRegistry registry) {
         distinguishTaintedHearts(registry);
         int cursed = rewriteCursedRecipes(registry);
         int annihilating = addAnnihilatingPage(registry);
+        brewing(registry, EnigmaticItems.RECALL_POTION, EnigmaticItems.TWISTED_HEART, EnigmaticItems.TWISTED_POTION);
+        brewing(registry, Items.HONEY_BOTTLE, EnigmaticItems.PURE_HEART, EnigmaticItems.BLESS_POTION);
+        repairs(registry);
         Emisemble.LOGGER.info("enigmaticlegacyplus: {} cursed crafting pages re-rendered, {} annihilating page added",
                 cursed, annihilating);
     }
@@ -55,11 +65,51 @@ public final class EnigmaticCraftingCompat {
 
     /** The variant goes right after the clean heart, or it reads as an unrelated item at the end of the index. */
     private static void addTaintedVariant(EmiRegistry registry, DeferredItem<? extends Item> heart) {
-        registry.setDefaultComparison(heart.get(), Comparison.compareComponents());
+        registry.setDefaultComparison(heart.get(), Comparison.compareData(
+                stack -> stack.getOrDefault(EnigmaticComponents.TAINTABLE.get(), false)));
         ItemStack tainted = new ItemStack(heart.get());
         tainted.set(EnigmaticComponents.TAINTABLE.get(), true);
         EmiStack variant = EmiStack.of(tainted);
         registry.addEmiStackAfter(variant, stack -> heart.get().equals(stack.getKey()) && !stack.isEqual(variant));
+    }
+
+    private static void brewing(EmiRegistry registry, ItemLike bottle, ItemLike heart, ItemLike result) {
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("emi",
+                "/brewing/neoforge/" + subId(bottle) + "/" + subId(heart) + "/" + subId(result));
+        registry.removeRecipes(r -> id.equals(r.getId()) && !(r instanceof HeartBrewingPage));
+        EmiRecipes.add(registry, new HeartBrewingPage(id, EmiStack.of(bottle),
+                new ListEmiIngredient(List.of(EmiStack.of(heart), tainted(heart.asItem())), 1), EmiStack.of(result)));
+    }
+
+    private static void repairs(EmiRegistry registry) {
+        repair(registry, EnigmaticItems.MAJESTIC_ELYTRA, EnigmaticItems.ETHERIUM_INGOT);
+        repair(registry, EnigmaticItems.INFERNAL_SPEAR, Items.NETHERITE_SCRAP);
+        repair(registry, EnigmaticItems.INFERNAL_SHIELD, Items.OBSIDIAN);
+        repair(registry, EnigmaticItems.SPELLSTONE_SWORD, EnigmaticItems.SPELLSTONE_DEBRIS);
+
+        ItemStack empty = EnigmaticItems.TOTEM_OF_MALICE.toStack();
+        ItemStack full = empty.copy();
+        empty.set(EnigmaticComponents.MALICE_DURABILITY.get(), 0);
+        full.set(EnigmaticComponents.MALICE_DURABILITY.get(), TOTEM_CHARGES);
+        anvil(registry, empty, EnigmaticItems.EVIL_ESSENCE, full);
+    }
+
+    private static void repair(EmiRegistry registry, ItemLike item, ItemLike material) {
+        ItemStack broken = new ItemStack(item);
+        ItemStack repaired = broken.copy();
+        broken.setDamageValue(broken.getMaxDamage() - 1);
+        repaired.setDamageValue(broken.getDamageValue() - broken.getMaxDamage() / 4);
+        anvil(registry, broken, material, repaired);
+    }
+
+    private static void anvil(EmiRegistry registry, ItemStack before, ItemLike material, ItemStack after) {
+        EmiRecipes.add(registry, new AnvilPage(ResourceLocation.fromNamespaceAndPath("enigmaticlegacyplus",
+                "/anvil/repairing/" + BuiltInRegistries.ITEM.getKey(before.getItem()).getPath()),
+                EmiStack.of(before), EmiStack.of(material), EmiStack.of(after)));
+    }
+
+    private static String subId(ItemLike item) {
+        return BuiltInRegistries.ITEM.getKey(item.asItem()).toString().replace(':', '/');
     }
 
     private static int rewriteCursedRecipes(EmiRegistry registry) {

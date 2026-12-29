@@ -34,7 +34,8 @@ public final class EmiVisibility {
         return stackFilter;
     }
 
-    public static Predicate<EmiRecipe> hiddenRecipe() {
-        return recipeFilter;
+    public static List<EmiRecipe> visible(List<EmiRecipe> all) {
+        Predicate<EmiRecipe> hidden = recipeFilter;
+        return hidden == null || all.isEmpty() ? all : all.stream().filter(hidden.negate()).toList();
     }
 }

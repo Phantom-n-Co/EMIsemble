@@ -2,7 +2,9 @@ package dev.wp.emisemble.compat.thaumaturge.infusion;
 
 import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
 import com.leclowndu93150.thaumaturge.api.recipe.IInfusionRecipe;
+import com.leclowndu93150.thaumaturge.content.item.PhialItem;
 import com.leclowndu93150.thaumaturge.content.spell.item.SpellPartIngredient;
+import com.leclowndu93150.thaumaturge.content.taint.item.EssentiaCrystalFactory;
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
@@ -81,6 +83,8 @@ public final class InfusionEmiRecipe<R extends Recipe<?> & IInfusionRecipe> exte
         inputs.addAll(components);
         for (AspectInstance aspect : aspects) {
             inputs.add(new AspectEmiStack(aspect.aspect(), aspect.amount()));
+            catalysts.add(EmiStack.of(PhialItem.makeFilled(aspect.aspect())));
+            catalysts.add(EmiStack.of(EssentiaCrystalFactory.of(aspect.aspect())));
         }
         if (!output.isEmpty()) {
             outputs.add(output);

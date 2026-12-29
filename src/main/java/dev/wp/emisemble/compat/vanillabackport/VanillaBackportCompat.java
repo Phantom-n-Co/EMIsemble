@@ -15,6 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -40,7 +41,8 @@ public final class VanillaBackportCompat {
         }
 
         Map<DyeColor, List<Item>> dyes = dyesByColor();
-        List<Item> bundles = List.copyOf(BundleFeatures.BUNDLES_BY_DYE.values());
+        List<Item> bundles = new ArrayList<>(BundleFeatures.BUNDLES_BY_DYE.values());
+        bundles.addFirst(Items.BUNDLE);
         int recipes = 0;
         for (DyeColor color : DyeColor.values()) {
             Item bundle = BundleFeatures.getByColor(color);

@@ -7,6 +7,7 @@ import java.util.function.Function;
 import com.rekindled.embers.RegistryManager;
 import com.rekindled.embers.compat.jei.WorldInteractionRecipe;
 import com.rekindled.embers.datagen.EmbersFluidTags;
+import com.rekindled.embers.item.DynamicCrystalSeedBlockItem;
 import com.rekindled.embers.recipe.IDawnstoneAnvilRecipe;
 import com.rekindled.embers.recipe.IVisuallySplitRecipe;
 import com.rekindled.embers.util.DynamicMetalSeeds;
@@ -79,7 +80,8 @@ public final class EmbersCompat {
     // The comparison alone changes nothing here: EMI indexes one stack per item, so each metal variant has to be added.
     private static void seedVariants(EmiRegistry registry) {
         try {
-            registry.setDefaultComparison(RegistryManager.DYNAMIC_CRYSTAL_SEED_ITEM.get(), Comparison.compareComponents());
+            registry.setDefaultComparison(RegistryManager.DYNAMIC_CRYSTAL_SEED_ITEM.get(), Comparison.compareData(
+                    stack -> DynamicCrystalSeedBlockItem.getMetal(stack.getItemStack())));
         } catch (Throwable t) {
             Emisemble.LOGGER.warn("embers: could not subtype the crystal seed; its metal variants will collapse", t);
         }
