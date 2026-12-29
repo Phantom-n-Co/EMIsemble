@@ -46,7 +46,7 @@ public final class MeltingPage extends BasicEmiRecipe {
     private final boolean bonus;
 
     private MeltingPage(EmiRecipeCategory category, RecipeHolder<IMeltingRecipe> holder, boolean bonus) {
-        super(category, holder.id(), WIDTH, HEIGHT);
+        super(category, bonus ? holder.id().withPrefix("/melting_bonus/") : holder.id(), WIDTH, HEIGHT);
         this.recipe = holder.value();
         this.bonus = bonus;
         this.texture = bonus ? BONUS_TEXTURE : TEXTURE;
