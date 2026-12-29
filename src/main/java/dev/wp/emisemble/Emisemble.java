@@ -1,15 +1,15 @@
 package dev.wp.emisemble;
 
-import dev.wp.emisemble.compat.gateways.GatewaysSync;
 import dev.wp.emisemble.compat.animalpen.AnimalPenData;
 import dev.wp.emisemble.compat.animalpen.AnimalPenSync;
 import dev.wp.emisemble.compat.immersiveengineering.transfer.WorkbenchCraftPayload;
 import dev.wp.emisemble.compat.malum.spirit_drops.SpiritDropsData;
 import dev.wp.emisemble.compat.malum.spirit_drops.SpiritDropsSync;
+import dev.wp.emisemble.compat.malum.spirit_repair.RepairedImpetus;
 import dev.wp.emisemble.compat.mythsandlegends.research.ResearchSync;
 import dev.wp.emisemble.config.EmisembleConfig;
 import dev.wp.emisemble.network.AnimalPenPayload;
-import dev.wp.emisemble.network.GatewaysPayload;
+import dev.wp.emisemble.network.RepairedImpetusPayload;
 import dev.wp.emisemble.network.ResearchPayload;
 import dev.wp.emisemble.network.SpiritDropsPayload;
 import dev.wp.emisemble.utils.ClientTicks;
@@ -35,14 +35,21 @@ public final class Emisemble {
         container.registerConfig(ModConfig.Type.COMMON, EmisembleConfig.SPEC);
         bus.addListener(Emisemble::registerPayloads);
         NeoForge.EVENT_BUS.addListener(SpiritDropsSync::onDatapackSync);
+        NeoForge.EVENT_BUS.addListener(RepairedImpetus::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(ResearchSync::onDatapackSync);
-        NeoForge.EVENT_BUS.addListener(GatewaysSync::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(AnimalPenSync::onDatapackSync);
         if (FMLEnvironment.dist.isClient()) {
             ClientTicks.install();
             // A payload from the last server must not survive into a world whose server does not send one.
-            NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> AnimalPenData.clear());
+            NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> clearSynced());
         }
+    }
+
+    private static void clearSynced() {
+        SpiritDropsData.clear();
+        RepairedImpetus.clear();
+        ResearchSync.clear();
+        AnimalPenData.clear();
     }
 
     /** Optional: a server may run this mod while its clients do not, and the payloads are server to client only. */
@@ -50,10 +57,10 @@ public final class Emisemble {
         PayloadRegistrar registrar = event.registrar("1").optional();
         registrar.playToClient(SpiritDropsPayload.TYPE, SpiritDropsPayload.STREAM_CODEC,
                 (payload, context) -> SpiritDropsData.accept(payload));
+        registrar.playToClient(RepairedImpetusPayload.TYPE, RepairedImpetusPayload.STREAM_CODEC,
+                (payload, context) -> RepairedImpetus.accept(payload));
         registrar.playToClient(ResearchPayload.TYPE, ResearchPayload.STREAM_CODEC,
                 (payload, context) -> ResearchSync.accept(payload));
-        registrar.playToClient(GatewaysPayload.TYPE, GatewaysPayload.STREAM_CODEC,
-                (payload, context) -> GatewaysSync.accept(payload));
         registrar.playToClient(AnimalPenPayload.TYPE, AnimalPenPayload.STREAM_CODEC,
                 (payload, context) -> AnimalPenData.accept(payload));
         registrar.playToServer(WorkbenchCraftPayload.TYPE, WorkbenchCraftPayload.STREAM_CODEC,

@@ -7,12 +7,12 @@ import dev.emi.emi.api.stack.Comparison;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.shadowsoffire.gateways.GatewayObjects;
+import dev.shadowsoffire.gateways.item.GatePearlItem;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.utils.EmiRecipes;
 import dev.wp.emisemble.utils.InfoText;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,11 +23,7 @@ public final class GatewaysCompat {
 
     static void register(EmiRegistry registry) {
         List<EmiStack> pearls = new ArrayList<>();
-        for (ItemStack pearl : GatewaysSync.pearls()) {
-            if (!pearl.isEmpty()) {
-                pearls.add(EmiStack.of(pearl));
-            }
-        }
+        GatePearlItem.generateGatePearlStacks(pearl -> pearls.add(EmiStack.of(pearl)));
         if (pearls.isEmpty()) {
             Emisemble.LOGGER.warn("gateways: no gate pearls, no info page registered");
             return;
@@ -49,7 +45,8 @@ public final class GatewaysCompat {
 
     // Without the host's subtype every pearl compares as one item, and the page's ingredient collapses to a single.
     private static void subtypes(EmiRegistry registry, List<EmiStack> pearls) {
-        Comparison sameVariant = Comparison.compareComponents();
+        Comparison sameVariant = Comparison.compareData(
+                stack -> GatePearlItem.getGate(stack.getItemStack()).getId());
         try {
             registry.setDefaultComparison(GatewayObjects.GATE_PEARL.value(), sameVariant);
         } catch (Throwable t) {

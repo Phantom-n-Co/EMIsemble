@@ -9,9 +9,12 @@ import dev.emi.emi.api.widget.WidgetHolder;
 import dev.wp.emisemble.utils.AlphaTextures;
 import dev.wp.emisemble.utils.OwnFrameRecipe;
 import dev.wp.emisemble.utils.RecipeSlots;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** The spirit row across the top, the repair material beside the damaged item, the repaired item below. */
@@ -29,10 +32,10 @@ final class SpiritRepairEmiRecipe extends BasicEmiRecipe implements OwnFrameReci
     private final List<EmiStack> spirits;
     private final EmiIngredient material;
     private final EmiIngredient damaged;
-    private final List<EmiStack> repairedStacks;
     private final EmiIngredient repaired;
 
-    SpiritRepairEmiRecipe(RecipeHolder<SpiritRepairRecipe> holder) {
+    SpiritRepairEmiRecipe(RecipeHolder<SpiritRepairRecipe> holder, List<EmiStack> damagedStacks,
+                          List<EmiStack> repairedStacks) {
         super(SpiritRepairCompat.CATEGORY, holder.id(), SpiritRepairCompat.WIDTH, SpiritRepairCompat.HEIGHT);
         SpiritRepairRecipe recipe = holder.value();
         this.holder = holder;
@@ -41,14 +44,32 @@ final class SpiritRepairEmiRecipe extends BasicEmiRecipe implements OwnFrameReci
         this.material = collapsed(stacks(List.of(recipe.repairMaterial.getItems())), recipe.repairMaterial.count());
         // Damaged and repaired are stacks carrying a Damage component, and a tag-shaped ingredient would put the
         // pristine item in the slot instead — the wear is the whole point of the page.
-        this.damaged = collapsed(stacks(recipe.getDamagedItems()), 1);
-        this.repairedStacks = stacks(recipe.getRepairedItems());
+        this.damaged = collapsed(damagedStacks, 1);
         this.repaired = collapsed(repairedStacks, 1);
 
         inputs.add(damaged);
         inputs.addAll(spirits);
         inputs.add(material);
         outputs.addAll(repairedStacks);
+    }
+
+    @Nullable
+    static SpiritRepairEmiRecipe of(RecipeHolder<SpiritRepairRecipe> holder, RepairedImpetus impetus) {
+        List<ItemStack> before = holder.value().getDamagedItems();
+        List<ItemStack> after = holder.value().getRepairedItems();
+        List<EmiStack> damaged = new ArrayList<>();
+        List<EmiStack> repaired = new ArrayList<>();
+        for (int i = 0; i < before.size(); i++) {
+            ItemStack broken = before.get(i);
+            Item whole = impetus.of(broken.getItem());
+            ItemStack result = whole == null ? after.get(i) : whole.getDefaultInstance();
+            if (ItemStack.matches(broken, result)) {
+                continue;
+            }
+            damaged.add(EmiStack.of(broken.isDamageableItem() ? broken : broken.getItem().getDefaultInstance()));
+            repaired.add(EmiStack.of(result));
+        }
+        return damaged.isEmpty() ? null : new SpiritRepairEmiRecipe(holder, damaged, repaired);
     }
 
     private static List<EmiStack> stacks(List<ItemStack> stacks) {
