@@ -8,11 +8,10 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
 import dev.wp.emisemble.compat.cognition.CognitionCompat;
 import dev.wp.emisemble.utils.AlphaTextures;
+import dev.wp.emisemble.utils.InfoText;
 import dev.wp.emisemble.utils.RecipeSlots;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.RecipeHolder;
-
-import java.util.List;
 
 public final class FillingEmiRecipe extends BasicEmiRecipe {
     private static final int ARROW_X = 59;
@@ -52,7 +51,7 @@ public final class FillingEmiRecipe extends BasicEmiRecipe {
                 FillingCategory.WIDTH, FillingCategory.HEIGHT, 0, 0);
         widgets.addAnimatedTexture(FillingCategory.TEXTURE, ARROW_X, ARROW_Y, ARROW_WIDTH, ARROW_HEIGHT, 0, ARROW_V,
                 ARROW_MS, true, false, false);
-        widgets.addTooltipText(List.of(Component.translatable("jei.cognition.filling.tooltip")), 56, 19, 47, 11);
+        widgets.addTooltipText(InfoText.lines(Component.translatable("jei.cognition.filling.tooltip")), 56, 19, 47, 11);
 
         RecipeSlots.add(widgets, input, INPUT_X, INPUT_Y);
         RecipeSlots.add(widgets, FillingCategory.FOUNTAIN, CATALYST_X, CATALYST_Y);

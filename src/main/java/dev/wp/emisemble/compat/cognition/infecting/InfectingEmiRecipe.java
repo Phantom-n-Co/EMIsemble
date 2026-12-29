@@ -8,6 +8,7 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
 import dev.wp.emisemble.compat.cognition.CognitionCompat;
 import dev.wp.emisemble.utils.AlphaTextures;
+import dev.wp.emisemble.utils.InfoText;
 import dev.wp.emisemble.utils.RecipeSlots;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -60,7 +61,7 @@ public final class InfectingEmiRecipe extends BasicEmiRecipe {
                 InfectingCategory.WIDTH, InfectingCategory.HEIGHT, 0, 0);
         widgets.addAnimatedTexture(InfectingCategory.TEXTURE, ARROW_X, ARROW_Y, ARROW_WIDTH, ARROW_HEIGHT, 0, ARROW_V,
                 ARROW_MS, true, false, false);
-        widgets.addTooltipText(List.of(Component.translatable("jei.cognition.infecting.tooltip")), 46, 19, 47, 11);
+        widgets.addTooltipText(InfoText.lines(Component.translatable("jei.cognition.infecting.tooltip")), 46, 19, 47, 11);
         if (count > 1) {
             AlphaTextures.add(widgets, InfectingCategory.TEXTURE, 256, COUNTER_X, COUNTER_Y, COUNTER_WIDTH,
                     COUNTER_HEIGHT, 0, COUNTER_V);
