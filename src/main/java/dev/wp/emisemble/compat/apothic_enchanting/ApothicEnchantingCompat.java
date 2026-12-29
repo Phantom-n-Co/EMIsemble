@@ -22,6 +22,7 @@ import dev.wp.emisemble.utils.TransferSlots;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -195,7 +196,8 @@ public final class ApothicEnchantingCompat {
         @Override
         public List<Slot> getInputSources(RavenEnchantmentMenu menu) {
             // The infusion input first: EMI empties it into the inventory before it fills.
-            return TransferSlots.sources(getCraftingSlots(menu), slots(menu, RAVEN_INVENTORY, RAVEN_INVENTORY_SIZE));
+            return TransferSlots.sources(getCraftingSlots(menu), slots(menu, RAVEN_INVENTORY, RAVEN_INVENTORY_SIZE))
+                    .stream().filter(slot -> !slot.getItem().has(DataComponents.UNBREAKABLE)).toList();
         }
 
         @Override
@@ -279,7 +281,8 @@ public final class ApothicEnchantingCompat {
             }
             for (EmiStack output : recipe.getOutputs()) {
                 ItemStack expected = output.getItemStack();
-                if (stack.getItem() == expected.getItem() && stack.getCount() == expected.getCount()) {
+                if (stack.getItem() == expected.getItem() && stack.getCount() == expected.getCount()
+                        && stack.has(DataComponents.UNBREAKABLE) == expected.has(DataComponents.UNBREAKABLE)) {
                     return true;
                 }
             }

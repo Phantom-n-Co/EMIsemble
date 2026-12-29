@@ -145,8 +145,8 @@ public final class EnchantingEmiRecipe extends BasicEmiRecipe {
         AlphaTextures.add(widgets, ApothicEnchantingCompat.TEXTURE, ApothicEnchantingCompat.SHEET,
                 0, 0, ApothicEnchantingCompat.WIDTH, ApothicEnchantingCompat.HEIGHT, 0, 0);
 
-        RecipeSlots.add(widgets, input, INPUT_X, INPUT_Y);
         if (charmPool == null) {
+            RecipeSlots.add(widgets, input, INPUT_X, INPUT_Y);
             RecipeSlots.add(widgets, output, OUTPUT_X, OUTPUT_Y).recipeContext(this);
         } else {
             // One seed for both slots: the charm that went in is the charm that comes out, now unbreakable.
