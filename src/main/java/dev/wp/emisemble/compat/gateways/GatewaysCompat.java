@@ -45,7 +45,8 @@ public final class GatewaysCompat {
 
     // Without the host's subtype every pearl compares as one item, and the page's ingredient collapses to a single.
     private static void subtypes(EmiRegistry registry, List<EmiStack> pearls) {
-        Comparison sameVariant = Comparison.compareComponents();
+        Comparison sameVariant = Comparison.compareData(
+                stack -> GatePearlItem.getGate(stack.getItemStack()).getId());
         try {
             registry.setDefaultComparison(GatewayObjects.GATE_PEARL.value(), sameVariant);
         } catch (Throwable t) {
