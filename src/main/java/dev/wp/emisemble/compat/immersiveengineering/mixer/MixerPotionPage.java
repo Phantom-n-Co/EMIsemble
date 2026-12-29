@@ -6,6 +6,7 @@ import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
+import dev.emi.emi.api.stack.ListEmiIngredient;
 import dev.emi.emi.api.widget.WidgetHolder;
 import dev.wp.emisemble.utils.FluidShapes;
 import dev.wp.emisemble.utils.FluidTanks;
@@ -41,11 +42,10 @@ public final class MixerPotionPage extends BasicEmiRecipe {
         this.itemInputs = List.copyOf(itemInputs);
         this.tankCapacity = tankCapacity;
 
-        for (Variant variant : this.variants) {
-            inputs.add(variant.input());
-            outputs.add(variant.output());
-        }
+        inputs.add(variants.size() == 1 ? variants.getFirst().input() : new ListEmiIngredient(
+                variants.stream().map(Variant::input).toList(), variants.getFirst().input().getAmount()));
         inputs.addAll(this.itemInputs);
+        this.variants.forEach(variant -> outputs.add(variant.output()));
     }
 
 /**
