@@ -15,6 +15,7 @@ import dev.shadowsoffire.apothic_enchanting.table.EnchantingStatRegistry.Stats;
 import dev.shadowsoffire.apothic_enchanting.table.RavenEnchantmentMenu;
 import dev.shadowsoffire.apothic_enchanting.table.infusion.InfusionRecipe;
 import dev.wp.emisemble.Emisemble;
+import dev.wp.emisemble.utils.AnvilPage;
 import dev.wp.emisemble.utils.ClientTicks;
 import dev.wp.emisemble.utils.EmiRecipes;
 import dev.wp.emisemble.utils.TranslatedCategory;

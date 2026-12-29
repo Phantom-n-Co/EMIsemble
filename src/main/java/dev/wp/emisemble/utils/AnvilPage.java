@@ -1,4 +1,4 @@
-package dev.wp.emisemble.compat.apothic_enchanting;
+package dev.wp.emisemble.utils;
 
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.recipe.VanillaEmiRecipeCategories;
@@ -26,7 +26,7 @@ public final class AnvilPage extends BasicEmiRecipe {
     private final EmiIngredient addition;
     private final EmiStack result;
 
-    AnvilPage(ResourceLocation id, EmiStack base, EmiIngredient addition, EmiStack result) {
+    public AnvilPage(ResourceLocation id, EmiStack base, EmiIngredient addition, EmiStack result) {
         super(VanillaEmiRecipeCategories.ANVIL_REPAIRING, id, WIDTH, HEIGHT);
         this.base = base;
         this.addition = addition;
