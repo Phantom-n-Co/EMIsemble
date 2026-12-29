@@ -2,6 +2,7 @@ package dev.wp.emisemble.compat.immersiveengineering.cloche;
 
 import blusunrize.immersiveengineering.api.crafting.ClocheRecipe;
 import blusunrize.immersiveengineering.api.crafting.StackWithChance;
+import blusunrize.immersiveengineering.common.config.IEServerConfig;
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
@@ -54,7 +55,9 @@ public final class ClocheEmiRecipe extends BasicEmiRecipe {
         this.fertilizers = fertilizers;
         this.seed = EmiIngredient.of(recipe.seed);
         this.soil = EmiIngredient.of(recipe.soil);
-        this.fluid = recipe.requiredFluid == null ? EmiStack.EMPTY : FluidTanks.of(recipe.requiredFluid);
+        int dose = IEServerConfig.MACHINES.cloche_fluid.get();
+        this.fluid = recipe.requiredFluid == null ? EmiStack.EMPTY
+                : FluidTanks.of(recipe.requiredFluid).copy().setAmount(dose);
 
         this.produce = new ArrayList<>(recipe.outputs.size());
         for (int i = 0; i < recipe.outputs.size(); i++) {
@@ -70,7 +73,8 @@ public final class ClocheEmiRecipe extends BasicEmiRecipe {
             catalysts.add(seed);
         }
         if (!fluid.isEmpty()) {
-            inputs.add(fluid);
+            long harvest = Math.round((double) dose * recipe.time / IEServerConfig.MACHINES.cloche_fertilizer.get());
+            inputs.add(fluid.copy().setAmount(Math.max(1, harvest)));
         }
         if (!soil.isEmpty()) {
             catalysts.add(soil);
