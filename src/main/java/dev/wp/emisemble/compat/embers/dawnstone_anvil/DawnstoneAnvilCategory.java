@@ -160,17 +160,16 @@ public final class DawnstoneAnvilCategory {
             if (!key.isEmpty()) {
                 key.append(';');
             }
-            key.append(BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath());
+            key.append(BuiltInRegistries.ITEM.getKey(stack.getItem()));
         }
         return key.toString();
     }
 
     private static String idText(String key) {
         int separator = key.indexOf(';');
-        if (separator < 0) {
-            return key;
-        }
-        return key.substring(0, separator) + "_" + Integer.toHexString(key.hashCode());
+        String first = separator < 0 ? key : key.substring(0, separator);
+        String path = first.substring(first.indexOf(':') + 1);
+        return separator < 0 ? path : path + "_" + Integer.toHexString(key.hashCode());
     }
 
     private static ResourceLocation synthetic(RecipeHolder<IDawnstoneAnvilRecipe> holder, String kind, String key,
