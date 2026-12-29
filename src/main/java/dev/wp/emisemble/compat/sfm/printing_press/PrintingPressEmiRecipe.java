@@ -29,8 +29,8 @@ public final class PrintingPressEmiRecipe extends BasicEmiRecipe {
         this.copies = EmiIngredient.of(recipe.form());
 
         catalysts.add(form);
-        inputs.add(ink);
         inputs.add(paper);
+        inputs.add(ink);
         outputs.addAll(copies.getEmiStacks());
     }
 
