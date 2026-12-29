@@ -1,5 +1,6 @@
 package dev.wp.emisemble.compat.starbunclemania.fluid_sourcelink;
 
+import alexthw.starbunclemania.Configs;
 import alexthw.starbunclemania.recipe.FluidSourcelinkRecipe;
 import alexthw.starbunclemania.registry.ModRegistry;
 import dev.emi.emi.api.EmiRegistry;
@@ -14,6 +15,7 @@ import dev.wp.emisemble.utils.FluidTanks;
 import dev.wp.emisemble.utils.TranslatedCategory;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -21,6 +23,10 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.TreeMap;
 
 /** {@code starbunclemania:fluid_sourcelink}: a bucket of fluid becomes Source. */
 public final class FluidSourcelinkCategory {
@@ -37,7 +43,24 @@ public final class FluidSourcelinkCategory {
         registry.addCategory(CATEGORY);
         registry.addWorkstation(CATEGORY, EmiStack.of(ModRegistry.FLUID_SOURCELINK.get()));
 
-        int added = EmiRecipes.addAll(registry, ModRegistry.FLUID_SOURCELINK_RT.get(), Page::new);
+        Map<ResourceLocation, Double> configured = new TreeMap<>(Configs.FLUID_TO_SOURCE_MAP);
+        Map<ResourceLocation, Page> pages = new LinkedHashMap<>();
+        for (RecipeHolder<FluidSourcelinkRecipe> holder : registry.getRecipeManager()
+                .getAllRecipesFor(ModRegistry.FLUID_SOURCELINK_RT.get())) {
+            ResourceLocation fluid = holder.value().fluidType();
+            pages.putIfAbsent(fluid, new Page(holder.id(), fluid,
+                    configured.getOrDefault(fluid, holder.value().conversion_ratio())));
+        }
+        configured.forEach((fluid, ratio) -> pages.computeIfAbsent(fluid, key -> new Page(
+                ResourceLocation.fromNamespaceAndPath(NAMESPACE,
+                        "/fluid_sourcelink/" + key.getNamespace() + "/" + key.getPath()), key, ratio)));
+
+        int added = 0;
+        for (Page page : pages.values()) {
+            if (page.ratio > 0 && EmiRecipes.add(registry, page)) {
+                added++;
+            }
+        }
 
         Emisemble.LOGGER.info("{}: {} fluid_sourcelink recipes registered", NAMESPACE, added);
         return added;
@@ -65,16 +88,16 @@ public final class FluidSourcelinkCategory {
         private final EmiIngredient fluid;
         private final Item bucket;
         private final Component label;
+        private final double ratio;
 
-        private Page(RecipeHolder<FluidSourcelinkRecipe> holder) {
-            super(CATEGORY, holder.id(), WIDTH, HEIGHT);
-            FluidSourcelinkRecipe recipe = holder.value();
+        private Page(ResourceLocation id, ResourceLocation type, double ratio) {
+            super(CATEGORY, id, WIDTH, HEIGHT);
+            this.ratio = ratio;
 
-            Fluid found = recipe.fluidType() == null ? Fluids.EMPTY : BuiltInRegistries.FLUID.get(recipe.fluidType());
-            found = found == null ? Fluids.EMPTY : found;
+            Fluid found = type == null ? Fluids.EMPTY : BuiltInRegistries.FLUID.get(type);
             this.fluid = found == Fluids.EMPTY ? EmiStack.EMPTY : FluidTanks.of(new FluidStack(found, CAPACITY));
             this.bucket = found == Fluids.EMPTY ? Items.AIR : found.getBucket();
-            this.label = Component.literal(String.format("%.0f Source", recipe.conversion_ratio() * 1000.0));
+            this.label = Component.literal(String.format("%.0f Source", ratio * 1000.0));
 
             if (!fluid.isEmpty()) {
                 inputs.add(fluid);
