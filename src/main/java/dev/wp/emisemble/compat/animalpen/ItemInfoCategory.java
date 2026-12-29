@@ -11,6 +11,7 @@ import dev.wp.emisemble.utils.TranslatedCategory;
 import lv.id.bonne.animalpen.platform.PlatformHelper;
 import lv.id.bonne.animalpen.registries.AnimalPensItemRegistry;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -70,7 +71,7 @@ public final class ItemInfoCategory {
     // Prefixed per family: an entity can belong to more than one capture tag, and EMI keys pages by id alone.
     private static ResourceLocation pageId(String family, EntityType<?> type) {
         return ResourceLocation.fromNamespaceAndPath(NAMESPACE,
-                "/" + family + "/" + BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
+                "/" + family + "/" + BuiltInRegistries.ENTITY_TYPE.getKey(type).toString().replace(':', '/'));
     }
 
     private static final class Page extends BasicEmiRecipe {
@@ -91,10 +92,15 @@ public final class ItemInfoCategory {
 
         private Page(EmiRecipeCategory category, ResourceLocation id, Item tool, Component description,
                      ItemStack egg) {
-            super(category, id, WIDTH, HEIGHT);
+            super(category, id, WIDTH, height(description));
             this.description = description;
             inputs.add(EmiStack.of(tool));
             outputs.add(EmiStack.of(egg));
+        }
+
+        private static int height(Component description) {
+            Font font = Minecraft.getInstance().font;
+            return Math.max(HEIGHT, TEXT_Y + font.split(description, TEXT_WIDTH).size() * (font.lineHeight + 1));
         }
 
         @Override

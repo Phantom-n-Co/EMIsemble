@@ -32,10 +32,14 @@ public final class MeltingBonusCategory {
         // Only the recipes that actually carry a bonus: the host filters on the same check for this uid.
         int added = 0;
         for (RecipeHolder<IMeltingRecipe> holder : registry.getRecipeManager().getAllRecipesFor(RegistryManager.MELTING.get())) {
-            if (holder.value().getBonus().isEmpty()) {
-                continue;
+            try {
+                if (!holder.value().getBonus().isEmpty()
+                        && EmiRecipes.add(registry, MeltingPage.bonus(CATEGORY, holder))) {
+                    added++;
+                }
+            } catch (Throwable t) {
+                Emisemble.LOGGER.warn("embers: skipping melting bonus page {}", holder.id(), t);
             }
-            added += EmiRecipes.add(registry, MeltingPage.bonus(CATEGORY, holder)) ? 1 : 0;
         }
         Emisemble.LOGGER.info("embers: {} melting bonus recipes registered", added);
         return added;

@@ -1,9 +1,12 @@
 package dev.wp.emisemble.utils;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 /** Info-page text: EMI splits each component for wrapping and eats embedded breaks, so a line is a component. */
@@ -19,11 +22,22 @@ public final class InfoText {
         if (!BREAK.matcher(flat).find()) {
             return List.of(text);
         }
-        List<Component> lines = new ArrayList<>();
-        for (String line : BREAK.split(flat)) {
-            // A blank line has to carry a glyph, or the paragraph break collapses into the line above it.
-            lines.add(Component.literal(line.isBlank() ? " " : line).withStyle(text.getStyle()));
+        List<MutableComponent> lines = new ArrayList<>();
+        lines.add(Component.empty());
+        text.visit((style, part) -> {
+            String[] pieces = BREAK.split(part, -1);
+            for (int i = 0; i < pieces.length; i++) {
+                if (i > 0) {
+                    lines.add(Component.empty());
+                }
+                lines.getLast().append(Component.literal(pieces[i]).withStyle(style));
+            }
+            return Optional.empty();
+        }, Style.EMPTY);
+        while (lines.size() > 1 && lines.getLast().getString().isEmpty()) {
+            lines.removeLast();
         }
-        return lines;
+        // A blank line has to carry a glyph, or the paragraph break collapses into the line above it.
+        return lines.stream().<Component>map(line -> line.getString().isBlank() ? Component.literal(" ") : line).toList();
     }
 }

@@ -160,7 +160,7 @@ public final class SpawnerEmiRecipe extends BasicEmiRecipe {
                     value = "+";
                 } else if ("false".equals(value)) {
                     value = "-";
-                } else if (modifier.value() instanceof Number number && number.intValue() > 0) {
+                } else if (modifier.value() instanceof Number number && number.doubleValue() > 0) {
                     value = "+" + value;
                 }
                 yield ApothicSpawnersCompat.lang("misc", "concat", value, modifier.stat().name());

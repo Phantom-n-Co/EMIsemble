@@ -8,6 +8,7 @@ import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
+import dev.emi.emi.api.stack.ListEmiIngredient;
 import dev.emi.emi.api.widget.TextWidget;
 import dev.emi.emi.api.widget.WidgetHolder;
 import dev.wp.emisemble.compat.cognition.CognitionCompat;
@@ -73,7 +74,7 @@ public final class MetamorphosisEmiRecipe extends BasicEmiRecipe {
         this.first = first;
         this.second = second;
         this.third = third;
-        this.result = EmiIngredient.of(results);
+        this.result = results.size() == 1 ? results.getFirst() : new ListEmiIngredient(results, 1);
         this.cost = cost;
         this.processTime = processTime;
         this.nameFormatting = nameFormatting;
@@ -121,7 +122,7 @@ public final class MetamorphosisEmiRecipe extends BasicEmiRecipe {
 
         return new MetamorphosisEmiRecipe(category,
                 ResourceLocation.fromNamespaceAndPath("cognition", "/item_name_formatting"),
-                EmiStack.of(dummy), EmiStack.of(new ItemStack(Items.NAME_TAG)), EmiIngredient.of(swatches), names,
+                EmiStack.of(dummy), EmiStack.of(new ItemStack(Items.NAME_TAG)), new ListEmiIngredient(swatches, 1), names,
                 template.getCost(), template.getProcessTime(), true);
     }
 

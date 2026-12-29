@@ -2,6 +2,7 @@ package dev.wp.emisemble.compat.vanillabackport;
 
 import com.blackgear.vanillabackport.common.api.modules.bundle_ui.BundleColoring;
 import com.blackgear.vanillabackport.common.api.modules.bundle_ui.BundleFeatures;
+import com.blackgear.vanillabackport.core.VanillaBackport;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiCraftingRecipe;
 import dev.emi.emi.api.stack.EmiIngredient;
@@ -32,7 +33,7 @@ public final class VanillaBackportCompat {
 
     public static int register(EmiRegistry registry) {
         // Same gate as the host: without a bundle-colouring recipe in the book, there is nothing to dye from.
-        boolean dyeable = registry.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
+        boolean dyeable = VanillaBackport.COMMON_CONFIG.hasDyeableBundleRecipe.get() && registry.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
                 .anyMatch(VanillaBackportCompat::isBundleColoring);
         if (!dyeable) {
             return 0;

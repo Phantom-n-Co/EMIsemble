@@ -79,13 +79,16 @@ public final class PlantPickingCategory {
     }
 
     /** The two plant classes share field names but no supertype, so the block and keys are resolved here. */
-    private record Pick(Block plant, @Nullable ResourceKey<Item> first, @Nullable ResourceKey<Item> second) {
+    private record Pick(Block plant, @Nullable ResourceKey<Item> first, @Nullable ResourceKey<Item> second,
+            float firstChance, float secondChance) {
+        private static final float HALF = 0.5F;
+
         static Pick of(PickablePlant plant) {
-            return new Pick(plant, plant.firstOutput, plant.secondOutput);
+            return new Pick(plant, plant.firstOutput, plant.secondOutput, HALF, 1);
         }
 
         static Pick of(PickableDoublePlant plant) {
-            return new Pick(plant, plant.firstOutput, plant.secondOutput);
+            return new Pick(plant, plant.firstOutput, plant.secondOutput, 1, HALF);
         }
     }
 
@@ -133,8 +136,8 @@ public final class PlantPickingCategory {
             super(CATEGORY, idOf(pick.plant()), WIDTH, HEIGHT);
             this.inputStack = new ItemStack(pick.plant());
             this.input = EmiStack.of(inputStack);
-            this.first = EmiStack.of(stackOf(pick.first()));
-            this.second = EmiStack.of(stackOf(pick.second()));
+            this.first = EmiStack.of(stackOf(pick.first())).setChance(pick.firstChance());
+            this.second = EmiStack.of(stackOf(pick.second())).setChance(pick.secondChance());
 
             inputs.add(input);
             if (!first.isEmpty()) {

@@ -24,9 +24,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.WoodType;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 /** Animal Pens as a recipe viewer: one page per animal, a live render of it and one labelled row per interaction. */
 public final class AnimalInteractionCategory {
@@ -38,7 +43,12 @@ public final class AnimalInteractionCategory {
 
     static int register(EmiRegistry registry) {
         registry.addCategory(CATEGORY);
-        registry.addWorkstation(CATEGORY, EmiStack.of(pen()));
+        registry.addWorkstation(CATEGORY, blocks(AnimalPenBlockRegistry.ANIMAL_PENS.values().stream()));
+        registry.addWorkstation(CATEGORY, blocks(Stream.of(AnimalPenBlockRegistry.AQUARIUM)));
+        registry.addWorkstation(CATEGORY, blocks(Stream.of(
+                Stream.of(AnimalPenBlockRegistry.AVIARY, AnimalPenBlockRegistry.GOLD_AVIARY),
+                AnimalPenBlockRegistry.COPPER_AVIARIES.values().stream(),
+                AnimalPenBlockRegistry.WAXED_COPPER_AVIARIES.values().stream()).flatMap(Function.identity())));
 
         int added = 0;
         for (AnimalPenPayload.Page view : AnimalPenData.pages()) {
@@ -54,6 +64,11 @@ public final class AnimalInteractionCategory {
             }
         }
         return added;
+    }
+
+    private static EmiIngredient blocks(Stream<? extends Supplier<Block>> blocks) {
+        return EmiIngredient.of(blocks.map(block -> EmiStack.of(block.get()))
+                .sorted(Comparator.comparing(stack -> stack.getId().toString())).toList());
     }
 
     private static Item pen() {
@@ -121,8 +136,8 @@ public final class AnimalInteractionCategory {
         public void addWidgets(WidgetHolder widgets) {
             int previewY = (getDisplayHeight() - PREVIEW_H) / 2;
             widgets.addDrawable(PREVIEW_X, previewY, PREVIEW_W, PREVIEW_H, (draw, mouseX, mouseY, delta) ->
-                    EntityPreview.draw(draw, view.entity(), preview(), mouseX, mouseY,
-                            PREVIEW_X, previewY, PREVIEW_W, PREVIEW_H));
+                    EntityPreview.draw(draw, view.entity(), preview(), mouseX - PREVIEW_X, mouseY - previewY,
+                            PREVIEW_W, PREVIEW_H));
             widgets.addTooltip((mouseX, mouseY) -> EntityPreview.tooltip(view.entity()),
                     PREVIEW_X, previewY, PREVIEW_W, PREVIEW_H);
 

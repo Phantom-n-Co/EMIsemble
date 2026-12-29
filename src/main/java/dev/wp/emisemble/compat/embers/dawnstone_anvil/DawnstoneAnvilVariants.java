@@ -12,6 +12,7 @@ import dev.wp.emisemble.Emisemble;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -25,14 +26,14 @@ final class DawnstoneAnvilVariants {
 
     static List<IDawnstoneAnvilRecipe> repair(ResourceLocation id) {
         List<IDawnstoneAnvilRecipe> variants = new ArrayList<>();
-        forEachTool((tool, damaged, repair) ->
+        forEachTool(EmbersItemTags.REPAIR_BLACKLIST, (tool, damaged, repair) ->
                 variants.add(new AnvilDisplayRecipe(id, List.of(tool), List.of(damaged), repair)));
         return variants;
     }
 
     static List<IDawnstoneAnvilRecipe> breakdown(ResourceLocation id) {
         List<IDawnstoneAnvilRecipe> variants = new ArrayList<>();
-        forEachTool((tool, damaged, repair) -> {
+        forEachTool(EmbersItemTags.BREAKDOWN_BLACKLIST, (tool, damaged, repair) -> {
             ItemStack recovered = Misc.getPreferredItem(repair.getItems());
             if (!recovered.isEmpty()) {
                 variants.add(new AnvilDisplayRecipe(id, List.of(recovered), List.of(damaged), Ingredient.EMPTY));
@@ -41,14 +42,13 @@ final class DawnstoneAnvilVariants {
         return variants;
     }
 
-    private static void forEachTool(Tool visitor) {
-        Ingredient blacklist = Ingredient.of(EmbersItemTags.REPAIR_BLACKLIST);
+    private static void forEachTool(TagKey<Item> blacklist, Tool visitor) {
         String firstFailure = null;
         int failures = 0;
         for (Holder<Item> holder : BuiltInRegistries.ITEM.asHolderIdMap()) {
             try {
                 ItemStack tool = new ItemStack(holder.value());
-                if (!tool.isDamageableItem() || blacklist.test(tool)) {
+                if (!tool.isDamageableItem() || tool.is(blacklist)) {
                     continue;
                 }
                 Ingredient repair = Misc.getRepairIngredient(holder.value());

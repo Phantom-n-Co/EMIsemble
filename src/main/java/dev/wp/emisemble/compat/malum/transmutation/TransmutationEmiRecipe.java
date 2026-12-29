@@ -4,6 +4,7 @@ import com.sammy.malum.common.recipe.UnchainedTransmutationRecipe;
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
+import dev.emi.emi.api.stack.ListEmiIngredient;
 import dev.emi.emi.api.widget.WidgetHolder;
 import dev.wp.emisemble.utils.AlphaTextures;
 import dev.wp.emisemble.utils.OwnFrameRecipe;
@@ -15,7 +16,6 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 
 /** One transmutation ring or lone recipe: 140x81 art, a single input socket and a single output socket. */
 public final class TransmutationEmiRecipe extends BasicEmiRecipe implements OwnFrameRecipe {
@@ -24,8 +24,8 @@ public final class TransmutationEmiRecipe extends BasicEmiRecipe implements OwnF
 
     private TransmutationEmiRecipe(ResourceLocation id, List<RecipeHolder<UnchainedTransmutationRecipe>> group) {
         super(TransmutationCompat.CATEGORY, id, TransmutationCompat.WIDTH, TransmutationCompat.HEIGHT);
-        Set<EmiStack> items = new LinkedHashSet<>();
-        Set<EmiStack> outputs = new LinkedHashSet<>();
+        List<EmiStack> items = new ArrayList<>();
+        List<EmiStack> made = new ArrayList<>();
         for (RecipeHolder<UnchainedTransmutationRecipe> holder : group) {
             UnchainedTransmutationRecipe recipe = holder.value();
             EmiStack result = EmiStack.of(recipe.output);
@@ -36,14 +36,15 @@ public final class TransmutationEmiRecipe extends BasicEmiRecipe implements OwnF
                 EmiStack stack = EmiStack.of(item);
                 if (!stack.isEmpty()) {
                     items.add(stack);
+                    made.add(result);
                 }
             }
-            outputs.add(result);
         }
-        this.input = EmiIngredient.of(new ArrayList<>(items));
-        this.results = EmiIngredient.of(new ArrayList<>(outputs));
+        this.outputs.addAll(new LinkedHashSet<>(made));
+        boolean single = outputs.size() == 1;
+        this.input = single ? EmiIngredient.of(items) : new ListEmiIngredient(items, 1);
+        this.results = single ? made.getFirst() : new ListEmiIngredient(made, 1);
         this.inputs.add(input);
-        this.outputs.addAll(outputs);
     }
 
     static TransmutationEmiRecipe of(ResourceLocation id, List<RecipeHolder<UnchainedTransmutationRecipe>> group) {

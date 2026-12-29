@@ -5,6 +5,7 @@ import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
+import dev.wp.emisemble.compat.hexerei.HexereiCompat;
 import dev.wp.emisemble.utils.AlphaTextures;
 import dev.wp.emisemble.utils.OwnFrameRecipe;
 import dev.wp.emisemble.utils.RecipeSlots;
@@ -72,7 +73,8 @@ public final class DipperEmiRecipe extends BasicEmiRecipe implements OwnFrameRec
         if (liquid.isEmpty() || liquid.getAmount() <= 0) {
             this.fluid = EmiStack.EMPTY;
         } else {
-            this.fluid = EmiStack.of(liquid.getFluid(), liquid.getComponentsPatch(), liquid.getAmount());
+            this.fluid = EmiStack.of(liquid.getFluid(), liquid.getComponentsPatch(),
+                    (long) liquid.getAmount() * (dips > 0 && dips < Integer.MAX_VALUE ? dips : 1));
             inputs.add(this.fluid);
         }
     }
@@ -86,7 +88,7 @@ public final class DipperEmiRecipe extends BasicEmiRecipe implements OwnFrameRec
 
         if (!fluid.isEmpty()) {
             widgets.addTank(fluid.copy(), FLUID_X - 1, FLUID_Y - 1, FLUID_WIDTH + 2, FLUID_HEIGHT + 2,
-                    (int) fluid.getAmount()).drawBack(false);
+                    (int) Math.min(Integer.MAX_VALUE, fluid.getAmount())).drawBack(false);
         }
 
         addTimes(widgets);
@@ -97,9 +99,9 @@ public final class DipperEmiRecipe extends BasicEmiRecipe implements OwnFrameRec
         MutableComponent timesDipped = Component.translatable("gui.jei.category.dipper.times_dipped_1");
         MutableComponent dipCountValue = Component.translatable("gui.jei.category.dipper.result", dipCount);
         MutableComponent dipTime = Component.translatable("gui.jei.category.dipper.dip_time_1");
-        MutableComponent dipTimeValue = Component.translatable("gui.jei.category.dipper.resultSeconds", seconds(dippingTime));
+        MutableComponent dipTimeValue = Component.translatable("gui.jei.category.dipper.resultSeconds", HexereiCompat.seconds(dippingTime));
         MutableComponent dryTime = Component.translatable("gui.jei.category.dipper.dry_time_1");
-        MutableComponent dryTimeValue = Component.translatable("gui.jei.category.dipper.resultSeconds", seconds(dryingTime));
+        MutableComponent dryTimeValue = Component.translatable("gui.jei.category.dipper.resultSeconds", HexereiCompat.seconds(dryingTime));
         Component name = output.getHoverName();
 
         widgets.addDrawable(-4, -4, WIDTH, HEIGHT, (GuiGraphics draw, int mouseX, int mouseY, float delta) -> {
@@ -123,14 +125,6 @@ public final class DipperEmiRecipe extends BasicEmiRecipe implements OwnFrameRec
             draw.pose().popPose();
             draw.flush();
         });
-    }
-
-    private static String seconds(int ticks) {
-        String value = ticks < Integer.MAX_VALUE ? ticks / 20 + (ticks % 20 == 0 ? "" : "." + ticks % 20) : "?";
-        if (value.charAt(value.length() - 1) == '0' && ticks != 0 && ticks % 20 != 0) {
-            value = value.substring(0, value.length() - 1);
-        }
-        return value;
     }
 
     private static FluidStack fluid(DipperRecipe recipe) {

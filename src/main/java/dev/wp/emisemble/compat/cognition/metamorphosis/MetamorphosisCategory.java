@@ -1,5 +1,6 @@
 package dev.wp.emisemble.compat.cognition.metamorphosis;
 
+import com.cyanogen.cognition.config.Config;
 import com.cyanogen.cognition.registries.RegisterItems;
 import com.cyanogen.cognition.registries.RegisterRecipes;
 import dev.emi.emi.api.EmiRegistry;
@@ -28,7 +29,8 @@ public final class MetamorphosisCategory {
         registry.addWorkstation(CATEGORY, METAMORPHER);
         int added = EmiRecipes.addAll(registry, RegisterRecipes.MOLECULAR_METAMORPHER_TYPE.get(),
                 holder -> MetamorphosisEmiRecipe.of(CATEGORY, holder));
-        if (EmiRecipes.add(registry, MetamorphosisEmiRecipe.nameFormatting(CATEGORY))) {
+        if (Config.COMMON.formatting.get()
+                && EmiRecipes.add(registry, MetamorphosisEmiRecipe.nameFormatting(CATEGORY))) {
             added++;
         }
         return added;

@@ -44,12 +44,8 @@ public final class NutritionalCompat {
             return;
         }
 
+        InvertedNutrientIndex.rebuild(connection.registryAccess());
         List<Item> items = sortedItems();
-        if (items.isEmpty()) {
-            // Registration can run before the host's join listener fills the index; rebuild it from the same access.
-            InvertedNutrientIndex.rebuild(connection.registryAccess());
-            items = sortedItems();
-        }
         if (items.isEmpty()) {
             Emisemble.LOGGER.warn("nutritional: the nutrient index is empty, no info pages registered");
             return;
@@ -97,7 +93,7 @@ public final class NutritionalCompat {
             }
             float scale = scales == null ? 1.0F : scales.scaleFor(id);
             if (!list.isEmpty()) {
-                list.append(',');
+                list.append(", ");
             }
             list.append(Component.translatable(nutrientKey(id)).getString())
                     .append(" (")
@@ -126,7 +122,7 @@ public final class NutritionalCompat {
 
     private static ResourceLocation id(EmiStack stack) {
         return ResourceLocation.fromNamespaceAndPath("nutritional", "/info/"
-                + BuiltInRegistries.ITEM.getKey(stack.getItemStack().getItem()).getPath());
+                + BuiltInRegistries.ITEM.getKey(stack.getItemStack().getItem()).toString().replace(':', '/'));
     }
 
     // The host's index is a hash map's key set, so sorting keeps the synthetic page ids stable between runs.

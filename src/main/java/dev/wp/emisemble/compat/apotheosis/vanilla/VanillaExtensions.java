@@ -7,6 +7,7 @@ import dev.shadowsoffire.apotheosis.recipe.SupremacyRecipe;
 import dev.shadowsoffire.apotheosis.socket.AddSocketsRecipe;
 import dev.shadowsoffire.apotheosis.socket.SocketingRecipe;
 import dev.shadowsoffire.apotheosis.socket.WithdrawalRecipe;
+import dev.shadowsoffire.apotheosis.util.SizedUpgradeRecipe;
 import dev.wp.emisemble.Emisemble;
 import dev.wp.emisemble.utils.EmiRecipes;
 import net.minecraft.resources.ResourceLocation;
@@ -19,7 +20,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Apotheosis' vanilla-category extensions: six smithing pages and the potion charm crafting pages. */
+/** Apotheosis' vanilla-category extensions: the smithing pages and the potion charm crafting pages. */
 public final class VanillaExtensions {
     private VanillaExtensions() {}
 
@@ -51,6 +52,7 @@ public final class VanillaExtensions {
         int unnaming = 0;
         int malice = 0;
         int supremacy = 0;
+        int sized = 0;
 
         for (RecipeHolder<SmithingRecipe> holder : holders) {
             // Construction sits inside the guard: a throw escaping register costs this plugin every category.
@@ -75,6 +77,9 @@ public final class VanillaExtensions {
                 } else if (recipe instanceof SupremacyRecipe) {
                     page = ApothSmithingPage.supremacy(holder.id());
                     supremacy++;
+                } else if (recipe instanceof SizedUpgradeRecipe upgrade) {
+                    page = ApothSmithingPage.sizedUpgrade(holder.id(), upgrade);
+                    sized++;
                 } else {
                     continue;
                 }
@@ -101,8 +106,8 @@ public final class VanillaExtensions {
 
         Emisemble.LOGGER.info(
                 "apotheosis: {} smithing recipes registered (socketing {}, add_sockets {}, withdrawal {}, unnaming {}, "
-                        + "malice {}, supremacy {})",
-                added, socketing, sockets, withdrawal, unnaming, malice, supremacy);
+                        + "malice {}, supremacy {}, sized upgrade {})",
+                added, socketing, sockets, withdrawal, unnaming, malice, supremacy, sized);
         return added;
     }
 }

@@ -10,9 +10,11 @@ import dev.wp.emisemble.utils.AlphaTextures;
 import dev.wp.emisemble.utils.EmiRecipes;
 import dev.wp.emisemble.utils.RecipeSlots;
 import dev.wp.emisemble.utils.TranslatedCategory;
+import net.favouriteless.enchanted.common.ServerConfig;
 import net.favouriteless.enchanted.client.EnchantedClient;
 import net.favouriteless.enchanted.common.enchanted.circle_magic.CircleMagicShape;
 import net.favouriteless.enchanted.common.enchanted.circle_magic.RiteType;
+import net.favouriteless.enchanted.common.enchanted.circle_magic.rites.factory.DuplicateItemFactory;
 import net.favouriteless.enchanted.common.init.EData;
 import net.favouriteless.enchanted.common.init.EItems;
 import net.minecraft.client.Minecraft;
@@ -26,6 +28,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -53,7 +56,13 @@ public final class RiteCategory {
         Registry<RiteType> rites = level.registryAccess().registryOrThrow(EData.RITE_TYPES_REGISTRY);
         int added = 0;
         for (Map.Entry<ResourceKey<RiteType>, RiteType> entry : rites.entrySet()) {
-            if (entry.getValue().getOutputs() == null) {
+            if (entry.getValue().getOutputs() == null || ServerConfig.INSTANCE.disabledRites.get()
+                    .contains(entry.getKey().location().toString())) {
+                continue;
+            }
+            if (yieldsNothing(entry.getValue())) {
+                Emisemble.LOGGER.warn("{}: rite {} copies an item it never consumes, so it has no page", NAMESPACE,
+                        entry.getKey().location());
                 continue;
             }
             // The page is built before EmiRecipes.add sees it, so this is the only guard for a broken rite.
@@ -68,6 +77,18 @@ public final class RiteCategory {
 
         Emisemble.LOGGER.info("{}: {} rite recipes registered", NAMESPACE, added);
         return added;
+    }
+
+    /** A duplicating rite only drops a copy of an item among the ones it consumed. */
+    private static boolean yieldsNothing(RiteType rite) {
+        try {
+            Field factory = RiteType.class.getDeclaredField("factory");
+            factory.setAccessible(true);
+            return factory.get(rite) instanceof DuplicateItemFactory duplicate
+                    && rite.getItems().stream().noneMatch(stack -> stack.is(duplicate.targetItem()));
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return false;
+        }
     }
 
     private static final class Page extends BasicEmiRecipe {

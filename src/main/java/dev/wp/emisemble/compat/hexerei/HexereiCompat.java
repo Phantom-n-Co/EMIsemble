@@ -25,8 +25,12 @@ import net.joefoxe.hexerei.screen.CrowScreen;
 import net.joefoxe.hexerei.screen.MixingCauldronScreen;
 import net.joefoxe.hexerei.screen.OwlScreen;
 
+import java.math.BigDecimal;
+
 /** Hexerei's fourteen categories, plus the two registrations its plugin makes beside them. */
 public final class HexereiCompat {
+    private static final BigDecimal TICKS_PER_SECOND = BigDecimal.valueOf(20);
+
     private HexereiCompat() {}
 
     static void register(EmiRegistry registry) {
@@ -48,6 +52,11 @@ public final class HexereiCompat {
                 + MixingCauldronCategory.register(registry)
                 + FluidMixingCompat.register(registry);
         Emisemble.LOGGER.info("hexerei: {} recipes registered across 14 categories", added);
+    }
+
+    public static String seconds(int ticks) {
+        return ticks == Integer.MAX_VALUE ? "?"
+                : BigDecimal.valueOf(ticks).divide(TICKS_PER_SECOND).stripTrailingZeros().toPlainString();
     }
 
     private static void subtypePotionFluid(EmiRegistry registry) {

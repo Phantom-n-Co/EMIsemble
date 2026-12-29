@@ -5,6 +5,7 @@ import lv.id.bonne.animalpen.interaction.ingredient.CustomIngredient;
 import lv.id.bonne.animalpen.interaction.model.AnimalInteraction;
 import lv.id.bonne.animalpen.interaction.textentry.TextEntry;
 import lv.id.bonne.animalpen.interaction.textentry.TextEntryVisibility;
+import lv.id.bonne.animalpen.processing.function.core.BucketablePickup;
 import lv.id.bonne.animalpen.registries.AnimalPenInteractionRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
@@ -61,7 +62,9 @@ public final class AnimalPenData {
             List<ItemStack> inputs = distinct(List.of(items));
             Group group = groups.computeIfAbsent(signature(inputs),
                     key -> new Group(LABEL + interaction.id(), inputs));
-            group.add(ready.resultItem());
+            if (yields(interaction)) {
+                group.add(ready.resultItem());
+            }
         }
         List<AnimalPenPayload.Row> rows = new ArrayList<>(groups.size());
         for (Group group : groups.values()) {
@@ -71,7 +74,7 @@ public final class AnimalPenData {
             return List.of();
         }
         return List.of(new AnimalPenPayload.Page(
-                ResourceLocation.fromNamespaceAndPath("animal_pen", "/interactions/" + entity.getPath()),
+                ResourceLocation.fromNamespaceAndPath("animal_pen", "/interactions/" + entity.getNamespace() + "/" + entity.getPath()),
                 entity, rows));
     }
 
@@ -81,6 +84,11 @@ public final class AnimalPenData {
 
     public static void clear() {
         synced = List.of();
+    }
+
+    private static boolean yields(AnimalInteraction interaction) {
+        return interaction.lootEntry() != null || interaction.runFunctions().stream()
+                .anyMatch(function -> function.id().function() instanceof BucketablePickup);
     }
 
     private static TextEntry ready(AnimalInteraction interaction) {

@@ -55,8 +55,10 @@ public final class AlterationCategory {
         private Page(RecipeHolder<AlterationRecipe> holder) {
             super(CATEGORY, holder.id(), WIDTH, HEIGHT);
             AlterationRecipe recipe = holder.value();
-            this.input = EmiIngredient.of(recipe.input());
             this.output = EmiStack.of(recipe.result());
+            EmiIngredient all = EmiIngredient.of(recipe.input());
+            this.input = all.getEmiStacks().contains(output)
+                    ? EmiIngredient.of(all.getEmiStacks().stream().filter(stack -> !stack.isEqual(output)).toList()) : all;
 
             if (!input.isEmpty()) {
                 inputs.add(input);

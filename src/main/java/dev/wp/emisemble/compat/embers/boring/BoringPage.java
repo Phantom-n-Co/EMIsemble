@@ -89,7 +89,8 @@ public final class BoringPage extends BasicEmiRecipe {
     private List<Component> dimensions() {
         List<Component> lines = new ArrayList<>();
         for (ResourceLocation dimension : recipe.getDimensions()) {
-            lines.add(Component.literal(WordUtils.capitalize(dimension.getPath().replace('_', ' '))));
+            lines.add(Component.translatableWithFallback("dimension." + dimension.toLanguageKey(),
+                    WordUtils.capitalize(dimension.getPath().replace('_', ' '))));
         }
         return lines;
     }
@@ -97,7 +98,7 @@ public final class BoringPage extends BasicEmiRecipe {
     private List<Component> biomes() {
         List<Component> lines = new ArrayList<>();
         for (ResourceLocation biome : recipe.getBiomes()) {
-            lines.add(Component.literal(WordUtils.capitalize(biome.getPath().replace('_', ' '))));
+            lines.add(Component.literal(biome.toString()));
         }
         return lines;
     }
