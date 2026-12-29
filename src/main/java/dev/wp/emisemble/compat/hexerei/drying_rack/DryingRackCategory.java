@@ -7,6 +7,7 @@ import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
 import dev.wp.emisemble.Emisemble;
+import dev.wp.emisemble.compat.hexerei.HexereiCompat;
 import dev.wp.emisemble.utils.AlphaTextures;
 import dev.wp.emisemble.utils.EmiRecipes;
 import dev.wp.emisemble.utils.OwnFrameRecipe;
@@ -109,21 +110,9 @@ public final class DryingRackCategory {
             draw.drawString(font, outputStack.getHoverName().getString(), NAME_X, NAME_Y, NAME_COLOUR, false);
             draw.drawString(font, Component.translatable(DRY_TIME_KEY).getVisualOrderText(),
                     LABEL_X, TIME_Y, TIME_COLOUR, false);
-            draw.drawString(font, Component.translatable(RESULT_SECONDS_KEY, seconds(dryingTime)).getVisualOrderText(),
+            draw.drawString(font, Component.translatable(RESULT_SECONDS_KEY, HexereiCompat.seconds(dryingTime)).getVisualOrderText(),
                     SECONDS_X, TIME_Y, TIME_COLOUR, false);
             draw.pose().popPose();
-        }
-
-        /** The host's formatter verbatim: the tick remainder is appended, then a single trailing '0' trimmed. */
-        private static String seconds(int ticks) {
-            if (ticks >= Integer.MAX_VALUE) {
-                return "?";
-            }
-            String text = ticks / 20 + (ticks % 20 == 0 ? "" : "." + ticks % 20);
-            if (!text.isEmpty() && text.charAt(text.length() - 1) == '0' && ticks != 0 && ticks % 20 != 0) {
-                text = text.substring(0, text.length() - 1);
-            }
-            return text;
         }
     }
 }
