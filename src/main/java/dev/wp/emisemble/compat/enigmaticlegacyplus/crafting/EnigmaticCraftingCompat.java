@@ -13,15 +13,19 @@ import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.stack.ListEmiIngredient;
 import dev.wp.emisemble.Emisemble;
+import dev.wp.emisemble.utils.EmiRecipes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 import java.util.ArrayList;
@@ -42,6 +46,8 @@ public final class EnigmaticCraftingCompat {
         distinguishTaintedHearts(registry);
         int cursed = rewriteCursedRecipes(registry);
         int annihilating = addAnnihilatingPage(registry);
+        brewing(registry, EnigmaticItems.RECALL_POTION, EnigmaticItems.TWISTED_HEART, EnigmaticItems.TWISTED_POTION);
+        brewing(registry, Items.HONEY_BOTTLE, EnigmaticItems.PURE_HEART, EnigmaticItems.BLESS_POTION);
         Emisemble.LOGGER.info("enigmaticlegacyplus: {} cursed crafting pages re-rendered, {} annihilating page added",
                 cursed, annihilating);
     }
@@ -61,6 +67,18 @@ public final class EnigmaticCraftingCompat {
         tainted.set(EnigmaticComponents.TAINTABLE.get(), true);
         EmiStack variant = EmiStack.of(tainted);
         registry.addEmiStackAfter(variant, stack -> heart.get().equals(stack.getKey()) && !stack.isEqual(variant));
+    }
+
+    private static void brewing(EmiRegistry registry, ItemLike bottle, ItemLike heart, ItemLike result) {
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("emi",
+                "/brewing/neoforge/" + subId(bottle) + "/" + subId(heart) + "/" + subId(result));
+        registry.removeRecipes(r -> id.equals(r.getId()) && !(r instanceof HeartBrewingPage));
+        EmiRecipes.add(registry, new HeartBrewingPage(id, EmiStack.of(bottle),
+                new ListEmiIngredient(List.of(EmiStack.of(heart), tainted(heart.asItem())), 1), EmiStack.of(result)));
+    }
+
+    private static String subId(ItemLike item) {
+        return BuiltInRegistries.ITEM.getKey(item.asItem()).toString().replace(':', '/');
     }
 
     private static int rewriteCursedRecipes(EmiRegistry registry) {
