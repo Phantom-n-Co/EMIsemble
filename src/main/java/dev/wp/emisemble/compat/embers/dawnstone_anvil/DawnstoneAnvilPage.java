@@ -58,7 +58,7 @@ public final class DawnstoneAnvilPage extends BasicEmiRecipe {
     @Override
     public void addWidgets(WidgetHolder widgets) {
         AlphaTextures.add(widgets, TEXTURE, SHEET, 0, 0, WIDTH, HEIGHT, 0, 0);
-        slot(widgets, tops, TOP_X, TOP_Y).recipeContext(this);
+        slot(widgets, tops, TOP_X, TOP_Y);
         slot(widgets, bottoms, BOTTOM_X, BOTTOM_Y);
         slot(widgets, results, OUTPUT_X, OUTPUT_Y).recipeContext(this);
     }
