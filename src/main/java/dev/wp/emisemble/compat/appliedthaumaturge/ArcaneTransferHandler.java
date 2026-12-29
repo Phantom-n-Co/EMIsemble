@@ -1,5 +1,6 @@
 package dev.wp.emisemble.compat.appliedthaumaturge;
 
+import com.traverse.appliedthaumaturge.menu.ATSlotSemantics;
 import com.traverse.appliedthaumaturge.menu.ArcaneInscriberMenu;
 import com.traverse.appliedthaumaturge.menu.ArcaneTermMenu;
 import com.traverse.appliedthaumaturge.network.ArcaneTransferPacket;
@@ -88,13 +89,34 @@ final class ArcaneTransferHandler<M extends AbstractContainerMenu> implements St
         if (slots == null) {
             return false;
         }
-        PacketDistributor.sendToServer(new ArcaneTransferPacket(context.getScreenHandler().containerId, slots));
+        int menu = context.getScreenHandler().containerId;
+        List<List<ItemStack>> emptied = withoutShortCrystals(context.getScreenHandler(), slots);
+        if (!emptied.equals(slots)) {
+            PacketDistributor.sendToServer(new ArcaneTransferPacket(menu, emptied));
+        }
+        PacketDistributor.sendToServer(new ArcaneTransferPacket(menu, slots));
         return true;
     }
 
     @Override
     public void render(EmiRecipe recipe, EmiCraftContext<M> context, List<Widget> widgets, GuiGraphics draw) {
         // Shading what the player's inventory lacks would be wrong here: the terminal pays out of the network.
+    }
+
+    private static List<List<ItemStack>> withoutShortCrystals(AbstractContainerMenu menu, List<List<ItemStack>> slots) {
+        if (!(menu instanceof ArcaneTermMenu terminal)) {
+            return slots;
+        }
+        List<List<ItemStack>> emptied = new ArrayList<>(slots);
+        List<Slot> crystals = terminal.getSlots(ATSlotSemantics.ARCANE_CRYSTALS);
+        for (int i = 0; i < crystals.size() && CRAFTING_INPUTS + i < slots.size(); i++) {
+            ItemStack held = crystals.get(i).getItem();
+            if (slots.get(CRAFTING_INPUTS + i).stream().anyMatch(wanted -> held.getCount() < wanted.getCount()
+                    && ItemStack.isSameItemSameComponents(held, wanted))) {
+                emptied.set(CRAFTING_INPUTS + i, List.of());
+            }
+        }
+        return emptied;
     }
 
     private List<List<ItemStack>> candidates(EmiRecipe recipe) {
