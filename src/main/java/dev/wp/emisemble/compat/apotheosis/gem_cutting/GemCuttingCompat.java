@@ -11,6 +11,7 @@ import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.shadowsoffire.apotheosis.Apoth;
 import dev.shadowsoffire.apotheosis.socket.gem.Gem;
+import dev.shadowsoffire.apotheosis.socket.gem.GemItem;
 import dev.shadowsoffire.apotheosis.socket.gem.Purity;
 import dev.shadowsoffire.apotheosis.socket.gem.cutting.BasicGemCuttingRecipe;
 import dev.shadowsoffire.apotheosis.socket.gem.cutting.GemCuttingMenu;
@@ -74,8 +75,9 @@ public final class GemCuttingCompat {
  * so
  */
     private static PurityIndex indexPurities(EmiRegistry registry) {
-        registry.setDefaultComparison(Apoth.Items.GEM.value(), Comparison.compareComponents());
-        Comparison sameVariant = Comparison.compareComponents();
+        Comparison sameVariant = Comparison.compareData(stack -> List.of(
+                GemItem.getGem(stack.getItemStack()).getId(), GemItem.getPurity(stack.getItemStack())));
+        registry.setDefaultComparison(Apoth.Items.GEM.value(), sameVariant);
         List<EmiStack> index = EmiApi.getIndexStacks();
         int added = 0;
         int known = 0;

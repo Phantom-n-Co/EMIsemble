@@ -22,7 +22,7 @@ public final class ModopediaCompat {
     public static void register(EmiRegistry registry) {
         Item book = MItems.BOOK.get();
         DataComponentType<ResourceLocation> component = MDataComponents.BOOK.get();
-        registry.setDefaultComparison(book, Comparison.compareComponents());
+        registry.setDefaultComparison(book, Comparison.compareData(stack -> stack.getItemStack().get(component)));
 
         List<EmiStack> indexed = EmiApi.getIndexStacks();
         int added = 0;
